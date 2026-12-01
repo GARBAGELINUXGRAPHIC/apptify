@@ -1,4 +1,4 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, pixelSizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleAvatar",
@@ -22,12 +22,7 @@ export default defineHandbook({
       "default": "\"用户\"",
       "description": "图片的替代文字，也是失败或无 src 时的回退文字来源，取去除两端空白后的前两个字符。"
     },
-    {
-      "name": "size",
-      "type": "number",
-      "default": "40",
-      "description": "尺寸，数字按 px。"
-    },
+    pixelSizeProperty,
     {
       "name": "square",
       "type": "boolean",

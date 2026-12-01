@@ -50,6 +50,7 @@ test('reopening a closing color picker preserves its current opacity', async ({ 
   await page.goto('/tests/e2e/fixtures/color-motion.html')
   await page.locator('.apple-color-picker').click()
   await expect.poll(() => page.locator('.apple-color-menu').evaluate(el => el.getAnimations().length)).toBe(0)
+  const height = (await page.locator('.apple-color-menu').boundingBox())!.height
   const reversal = await page.evaluate(async () => {
     const button = document.querySelector<HTMLButtonElement>('.apple-color-picker')!
     button.click()
@@ -65,7 +66,7 @@ test('reopening a closing color picker preserves its current opacity', async ({ 
   expect(reversal.before).toBeGreaterThan(.01)
   expect(reversal.after).toBeCloseTo(reversal.before, 3)
   await expect.poll(() => page.locator('.apple-color-menu').evaluate(el => el.getAnimations().length)).toBe(0)
-  await expect(page.locator('.apple-color-menu')).toHaveCSS('height', '336px')
+  expect((await page.locator('.apple-color-menu').boundingBox())!.height).toBe(height)
 })
 
 test('closing during expansion preserves its current opacity', async ({ page }) => {
@@ -92,7 +93,7 @@ for (const motion of ['none', 'reduced']) {
     await page.goto(`/tests/e2e/fixtures/color-motion.html?motion=${motion}`)
     await page.locator('.apple-color-picker').click()
     await expect.poll(() => page.locator('.apple-color-menu').evaluate(el => el.getAnimations().length)).toBe(0)
-    await expect(page.locator('.apple-color-menu')).toHaveCSS('height', '336px')
+    await expect(page.locator('.apple-color-menu')).toHaveCSS('height', '326px')
     await page.keyboard.press('Escape')
     await expect(page.locator('.apple-color-menu')).toBeHidden()
   })

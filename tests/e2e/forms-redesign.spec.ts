@@ -103,7 +103,7 @@ test('autocomplete resizes the result menu with a height animation and exits by 
   await combo.focus()
   const menu = activeCard(page).locator('.component-demo .apple-field-menu')
   await expect(menu.getByRole('option')).toHaveCount(3)
-  await expect.poll(async () => Math.round((await menu.boundingBox())!.height)).toBeGreaterThan(130)
+  await expect.poll(async () => Math.round((await menu.boundingBox())!.height)).toBe(122)
   await expect.poll(() => menu.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
   const resized = await combo.evaluate(async element => {
     const input = element as HTMLInputElement

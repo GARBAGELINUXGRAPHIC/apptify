@@ -25,8 +25,8 @@ for (const [path, title, treeName, itemName, hash] of [
     await expect.poll(async () => {
       const topBounds = await backtop.boundingBox()
       const toggleBounds = await toggle.boundingBox()
-      return toggleBounds!.y >= topBounds!.y + topBounds!.height + 9
-    }).toBe(true)
+      return toggleBounds!.y - topBounds!.y - topBounds!.height
+    }).toBeCloseTo(8, 0)
     await toggle.click()
     const dialog = page.getByRole('dialog', { name: treeName })
     await expect(dialog).toBeVisible()

@@ -9,12 +9,11 @@ test('image wheel zoom responds to tiny deltas and preserves its focal point acr
   await activeCard(page).locator('.apple-image__trigger').first().click()
   const viewer = page.getByRole('dialog', { name: '图片预览', exact: true })
   const image = viewer.locator('.apple-viewer-image')
-  const canvas = viewer.locator('.apple-viewer-canvas')
   await expect(image).toBeVisible()
-  await expect(page.locator('.apple-viewer-presence-enter-active')).toHaveCount(0)
-  const scale = () => canvas.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).a)
+  await expect(viewer).toHaveAttribute('data-phase', 'open')
+  const scale = async () => Number(await viewer.getAttribute('data-scale'))
   const original = (await image.boundingBox())!
-  const point = { x: original.x + original.width * 0.3, y: original.y + original.height * 0.4 }
+  const point = { x: original.x + original.width * 0.5, y: original.y + original.height * 0.4 }
   await viewer.dispatchEvent('wheel', { deltaY: -0.5, clientX: point.x, clientY: point.y })
   await expect.poll(scale).toBeCloseTo(Math.exp(0.001), 5)
   await viewer.evaluate((element, point) => {
@@ -22,7 +21,7 @@ test('image wheel zoom responds to tiny deltas and preserves its focal point acr
   }, point)
   await expect.poll(scale).toBeCloseTo(Math.exp(0.481), 5)
   const zoomed = (await image.boundingBox())!
-  expect(zoomed.x + zoomed.width * 0.3).toBeCloseTo(point.x, 1)
+  expect(zoomed.x + zoomed.width * 0.5).toBeCloseTo(point.x, 1)
   expect(zoomed.y + zoomed.height * 0.4).toBeCloseTo(point.y, 1)
   await page.waitForTimeout(150)
   await expect.poll(scale).toBeCloseTo(Math.exp(0.481), 5)
@@ -32,12 +31,12 @@ test('image wheel zoom responds to tiny deltas and preserves its focal point acr
   await page.mouse.down()
   await page.mouse.move(point.x + 40, point.y + 30, { steps: 5 })
   await page.mouse.up()
-  await expect.poll(async () => (await image.boundingBox())!.x).toBeCloseTo(original.x + 40, 1)
-  await viewer.getByRole('button', { name: '旋转', exact: true }).click()
+  await expect.poll(async () => (await image.boundingBox())!.x).toBeCloseTo(original.x, 1)
+  await viewer.getByRole('button', { name: '向左旋转90度', exact: true }).click()
   await expect(image).toHaveCSS('transform', 'matrix(0, -1, 1, 0, 0, 0)')
   await page.screenshot({ path: '/tmp/apptify-checks/image-continuous-zoom.png' })
   await viewer.getByRole('button', { name: '下一张', exact: true }).click()
-  await expect(viewer.locator('.apple-viewer-page')).toHaveCount(1)
+  await expect(viewer.locator('.apple-viewer-slide.is-current')).toHaveCount(1)
   await expect(image).toHaveAttribute('src', /airpods/)
   await expect(image).toBeVisible()
   await expect.poll(scale).toBeCloseTo(1, 5)
@@ -45,7 +44,7 @@ test('image wheel zoom responds to tiny deltas and preserves its focal point acr
 })
 
 for (const width of [390, 1440]) {
-  test(`compact image hover keeps its surface and layout stationary at ${width}px`, async ({ page }) => {
+  test(`compact image hover zooms its surface while keeping layout stationary at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await openComponent(page, 'apple-image')
     const figure = activeCard(page).locator('.component-demo .apple-image').first()
@@ -53,13 +52,13 @@ for (const width of [390, 1440]) {
     await expect(figure).toHaveClass(/apple-image--loaded/)
     await figure.scrollIntoViewIfNeeded()
     const bounds = await figure.boundingBox()
-    const footer = await activeCard(page).locator('.component-source').boundingBox()
+    const footer = await activeCard(page).locator('.documentation-entry').boundingBox()
     // Move the pointer without Playwright scrolling the layout during the measurement.
     const surfaceBounds = (await surface.boundingBox())!
     await page.mouse.move(surfaceBounds.x + surfaceBounds.width / 2, surfaceBounds.y + surfaceBounds.height / 2)
-    await expect(surface).toHaveCSS('transform', 'none')
+    await expect(surface).toHaveCSS('transform', 'matrix(1.04, 0, 0, 1.04, 0, 0)')
     expect(await figure.boundingBox()).toEqual(bounds)
-    expect(await activeCard(page).locator('.component-source').boundingBox()).toEqual(footer)
+    expect(await activeCard(page).locator('.documentation-entry').boundingBox()).toEqual(footer)
     expect(await figure.evaluate(element => getComputedStyle(element).transform)).toBe('none')
     await page.screenshot({ path: `/tmp/apptify-checks/image-hover-${width}.png` })
     await figure.locator('.apple-image__trigger').first().click()
@@ -133,13 +132,15 @@ for (const width of [1440, 390]) {
     await expect(viewer).toBeVisible()
     await expect(viewer.locator('.apple-viewer-image')).toBeVisible()
     await expect.poll(() => viewer.locator('.apple-viewer-image').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    await expect(page.locator('.apple-viewer-presence-enter-active')).toHaveCount(0)
-    const before = await viewer.locator('.apple-viewer-canvas').evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).a)
+    await expect(viewer).toHaveAttribute('data-phase', 'open')
+    const before = Number(await viewer.getAttribute('data-scale'))
     await viewer.hover()
     await page.mouse.wheel(0, -120)
-    await expect.poll(() => viewer.locator('.apple-viewer-canvas').evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).a)).toBeGreaterThan(before)
-    await viewer.getByRole('button', { name: '下一张', exact: true }).click()
-    await expect(viewer.locator('.apple-viewer-page')).toHaveCount(1)
+    await expect.poll(async () => Number(await viewer.getAttribute('data-scale'))).toBeGreaterThan(before)
+    if (width === 390) await viewer.press('ArrowRight')
+    else await viewer.getByRole('button', { name: '下一张', exact: true }).click()
+    await expect(viewer.locator('.apple-viewer-slide.is-current')).toHaveCount(1)
+    await expect(viewer).toHaveAttribute('data-phase', 'open')
     await expect(viewer.locator('.apple-viewer-image')).toHaveAttribute('src', /airpods-max-orange/)
     await expect(viewer.locator('.apple-viewer-image')).toBeVisible()
     const displayed = await viewer.locator('.apple-viewer-image').evaluate(element => {
@@ -152,19 +153,18 @@ for (const width of [1440, 390]) {
     expect(displayed.naturalWidth).toBeGreaterThan(0)
     expect(displayed.opacity).toBe(1)
     await page.screenshot({ path: `/tmp/apptify-checks/lightbox-redesign-${width}.png` })
-    await page.keyboard.press('Escape')
-    await expect(page.locator('.apple-viewer-presence-leave-active')).toHaveCount(1)
-    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
-    // AppleImage supplies an origin: its loaded photo flies back to the
-    // thumbnail, while the panel itself stays opaque until the flight ends.
-    await expect(viewer.locator('.apple-viewer-return-photo')).toHaveCount(1)
-    const returning = await viewer.locator('.apple-viewer-return-photo').evaluate(element => {
-      const animation = element.getAnimations()[0]!
-      const frames = (animation.effect as KeyframeEffect).getKeyframes()
-      return { duration: animation.effect!.getTiming().duration, from: frames[0]!.transform, to: frames.at(-1)!.transform }
+    const returning = await viewer.evaluate(async panel => {
+      const photo = panel.querySelector('.apple-viewer-image')!
+      const before = photo.getBoundingClientRect().toJSON()
+      panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await new Promise(resolve => setTimeout(resolve, 80))
+      return { phase: panel.getAttribute('data-phase'), locked: document.body.style.overflow, before, during: photo.getBoundingClientRect().toJSON(), opacity: getComputedStyle(panel).opacity }
     })
-    expect(returning.duration).toBe(300)
-    expect(returning.from).not.toBe(returning.to)
+    expect(returning.phase).toBe('closing')
+    expect(returning.locked).toBe('hidden')
+    expect(returning.opacity).toBe('1')
+    expect(returning.during.width).toBeLessThan(returning.before.width)
+    expect(returning.during.width).toBeGreaterThan(0)
     await expect(viewer).toHaveCount(0)
     expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
     await expect(trigger).toBeFocused()

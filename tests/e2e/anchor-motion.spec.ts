@@ -46,3 +46,18 @@ test('the example return-to-top button shares the two-second cap', async ({ page
   expect(samples.length).toBeGreaterThan(3)
   expect(samples.at(-1)!.time - samples[0]!.time).toBeLessThan(2100)
 })
+
+test('interrupting a cross-page anchor does not apply the final layout correction', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/component-docs/apple-infinite-scroll')
+  await waitForPageLayout(page)
+  await recordScroll(page)
+  await page.locator('a[href="/components#apple-infinite-scroll"]').click()
+  await expect.poll(() => page.evaluate(() => (window as any).scrollSamples.length)).toBeGreaterThan(3)
+  const count = await page.evaluate(() => {
+    window.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }))
+    return (window as any).scrollSamples.length
+  })
+  await page.waitForTimeout(2200)
+  expect(await page.evaluate(() => (window as any).scrollSamples.length)).toBe(count)
+})

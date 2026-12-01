@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import inputDocument from '../../playground/editor/apple-input'
 
 test('input API groups preserve anchors without duplicating the main demo', async ({ page }) => {
   const errors: string[] = []
@@ -9,7 +10,7 @@ test('input API groups preserve anchors without duplicating the main demo', asyn
   await entry.click()
   await expect(page).toHaveURL(/\/component-docs\/apple-input$/)
   const document = page.getByTestId('component-document')
-  await expect(document.locator('.api-entry')).toHaveCount(17)
+  await expect(document.locator('.api-entry')).toHaveCount(inputDocument.props.length + inputDocument.events.length + inputDocument.slots.length + inputDocument.methods.length)
   await expect(document.locator('.api-group')).toHaveCount(4)
   await expect(document.locator('.apple-card')).toHaveCount(0)
   await expect(document.getByRole('button', { name: '交互示例' })).toHaveCount(0)

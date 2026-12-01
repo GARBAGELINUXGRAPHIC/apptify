@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs } from '../core/size'
 import { defineComponent, h, markRaw, mergeProps, nextTick, ref, useId, type PropType, type CSSProperties } from 'vue'
 import { IconChevronLeft, IconChevronRight, IconPhotoOff, IconX, IconSearch } from '@tabler/icons-vue'
 import { appleKey, createApple, motionProps, resolveMotion, themeStyle, type AppleContext, type Motion } from '../core/context'
@@ -208,6 +209,9 @@ export const AppleImage = defineComponent({
       const box = this.$refs.gallery as HTMLElement | undefined
       if (box && this.gallerySnap !== null) box.style.scrollSnapType = this.gallerySnap
       this.gallerySnap = null
+      if (this.carousel && document.activeElement === document.body) {
+        this.thumbnails.get(this.previewIndex)?.closest<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+      }
     },
     origin(index: number, reveal = true): HTMLImageElement | null {
       if (reveal) this.cancelGalleryScroll()
@@ -401,9 +405,9 @@ export const AppleImage = defineComponent({
 
 export const AppleSearch = defineComponent({
   name: 'AppleSearch', inheritAttrs: false,
-  props: { modelValue: { type: String, default: '' }, placeholder: { type: String, default: '搜索' }, label: { type: String, default: '搜索' }, disabled: Boolean },
+  props: { ...sizeProps, modelValue: { type: String, default: '' }, placeholder: { type: String, default: '搜索' }, label: { type: String, default: '搜索' }, disabled: Boolean },
   emits: ['update:modelValue', 'search'],
-  render() { return h('div', { class: 'apple-search' }, [h(IconSearch, { size: 18, 'aria-hidden': true }), h('input', { ...this.$attrs, type: 'search', value: this.modelValue, placeholder: this.placeholder, 'aria-label': this.label, disabled: this.disabled, onInput: (e: Event) => this.$emit('update:modelValue', (e.target as HTMLInputElement).value), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') this.$emit('search', this.modelValue) } }), this.modelValue ? h('button', { type: 'button', disabled: this.disabled, 'aria-label': '清除搜索', onClick: () => this.$emit('update:modelValue', '') }, h(IconX, { size: 16 })) : null]) },
+  render() { return h('div', { class: 'apple-search', ...sizeAttrs(this.size) }, [h(IconSearch, { size: 18, 'aria-hidden': true }), h('input', { ...this.$attrs, type: 'search', value: this.modelValue, placeholder: this.placeholder, 'aria-label': this.label, disabled: this.disabled, onInput: (e: Event) => this.$emit('update:modelValue', (e.target as HTMLInputElement).value), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') this.$emit('search', this.modelValue) } }), this.modelValue ? h('button', { type: 'button', disabled: this.disabled, 'aria-label': '清除搜索', onClick: () => this.$emit('update:modelValue', '') }, h(IconX, { size: 16 })) : null]) },
 })
 
 export const AppleContainer = defineComponent({ name: 'AppleContainer', props: { width: { type: [Number, String], default: 1200 } }, render() { return h('div', { class: 'apple-container', style: { maxWidth: typeof this.width === 'number' ? `${this.width}px` : this.width } }, this.$slots.default?.()) } })

@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs } from '../core/size'
 import { defineComponent, h, Transition, useId, withDirectives, type PropType } from 'vue'
 import { AppleSelection } from '../core/motion'
 import { AppleAutoSize } from './motion'
@@ -8,7 +9,7 @@ const motionProps = { motion: { type: String as PropType<Motion>, default: 'inhe
 const itemProps = { items: { type: Array as PropType<AppleItem[]>, default: () => [] } }
 const valueProp = { type: [String, Number] as PropType<AppleValue>, default: undefined }
 const uidSetup = () => ({ uid: useId() })
-const tabsProps = { ...motionProps, ...itemProps, modelValue: valueProp, label: { type: String, default: '内容分类' }, disabled: Boolean }
+const tabsProps = { ...sizeProps, ...motionProps, ...itemProps, modelValue: valueProp, label: { type: String, default: '内容分类' }, disabled: Boolean }
 
 export const AppleTabs = defineComponent({
   name: 'AppleTabs', setup: uidSetup,
@@ -51,7 +52,7 @@ export const AppleTabs = defineComponent({
     },
   },
   render() {
-    return h('div', { class: ['apple-tabs', `apple-tabs--${this.variant}`, { 'is-backward': this.backward }], 'data-motion': this.motion }, [
+    return h('div', { class: ['apple-tabs', `apple-tabs--${this.variant}`, { 'is-backward': this.backward }], 'data-motion': this.motion, ...sizeAttrs(this.size) }, [
       withDirectives(h('div', { class: 'apple-tabs__list', role: 'tablist', 'aria-label': this.label, ref: 'tablist' }, this.items.map((item, index) => h('button', {
         type: 'button', id: `${this.uid}-tab-${index}`, role: 'tab', class: ['apple-tabs__tab', { 'is-active': item.value === this.activeValue }],
         'aria-selected': item.value === this.activeValue, 'data-apple-selected': item.value === this.activeValue, 'aria-controls': `${this.uid}-panel-${index}`, disabled: this.disabled || item.disabled,

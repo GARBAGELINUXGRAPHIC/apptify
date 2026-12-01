@@ -1,7 +1,9 @@
+import { sizeProperty } from './handbook'
 import type { ComponentDocument, ApiDefinition } from './contract'
 const definitions = {
   name: 'AppleInput', source: 'src/components/forms.ts:21–89',
   props: [
+    sizeProperty,
     { name: 'modelValue / v-model', type: 'string | number', default: "''", description: '输入框里显示的内容，用 v-model 绑定。初始值可以是文字或数字；用户输入后，得到的值都是字符串。例如输入 123，得到的是 "123"，不是数字 123。清空后得到空字符串 ""。' },
     { name: 'type', type: 'string', default: "'text'", description: '设置输入类型，例如 text（普通文字）、password（密码）、number（数字）。密码类型会显示“显示密码”按钮，点击后可以查看或隐藏内容，输入的值不会改变。数字类型仍返回字符串。' },
     { name: 'placeholder', type: 'string', default: 'undefined', description: '输入框为空时显示的提示文字，开始输入后消失。例如“请输入姓名”。它不能代替字段名称，建议同时设置 label。' },
@@ -20,8 +22,8 @@ const definitions = {
     { name: 'clear', type: '() => void', description: '点击清空按钮时触发，没有事件参数。触发前，组件已经发出清空内容的更新事件；随后会让光标回到输入框。可以用它处理清空后的操作。' },
   ],
   slots: [
-    { name: 'prefix', type: '() => VNode[]（无 slot props）', description: '在输入框内容的左侧放自定义内容，例如 @ 符号或图标。插槽不会提供额外数据。如果放的是按钮，请给按钮设置清楚的名称；纯装饰图标可以用 aria-hidden 隐藏朗读。' },
-    { name: 'suffix', type: '() => VNode[]（无 slot props）', description: '在输入框右侧放自定义内容，例如单位、图标或操作按钮。它位于组件自带的加载、清空、密码按钮之后。插槽不会提供额外数据；直接放在组件里的内容不会显示，需使用具名插槽。' },
+    { name: 'prefix', type: '() => VNode[]（无 slot props）', description: '在输入框内容的左侧放自定义内容，例如 @ 符号或图标。插槽中的 AppleButton 和 AppleLink 未设置 size 时跟随输入框，显式 size 保留自身尺寸。插槽不会提供额外数据。如果放的是按钮，请给按钮设置清楚的名称；纯装饰图标可以用 aria-hidden 隐藏朗读。' },
+    { name: 'suffix', type: '() => VNode[]（无 slot props）', description: '在输入框右侧放自定义内容，例如单位、图标或操作按钮。它位于组件自带的加载、清空、密码按钮之后。插槽中的 AppleButton 和 AppleLink 未设置 size 时跟随输入框，显式 size 保留自身尺寸。插槽不会提供额外数据；直接放在组件里的内容不会显示，需使用具名插槽。' },
   ],
   methods: [{ name: 'focus()', type: '() => void', description: '让光标进入输入框。先用 ref 获取组件，再调用 input.value.focus()。例如点击“编辑姓名”后自动聚焦。输入框被禁用时无法聚焦；组件没有提供 blur() 或 select() 方法。' }],
   notes: [

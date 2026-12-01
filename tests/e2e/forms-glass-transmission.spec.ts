@@ -44,7 +44,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('actual masonry Autocomplete transmits underlying code glyphs as opacity changes', async ({ page }) => {
+test('actual masonry Autocomplete transmits underlying documentation-link glyphs as opacity changes', async ({ page }) => {
   const samples: number[] = []
   const errors: string[] = []
   page.on('pageerror', error => errors.push(String(error)))
@@ -53,12 +53,12 @@ test('actual masonry Autocomplete transmits underlying code glyphs as opacity ch
     const columns = await card.evaluate(element => new Set(Array.from(element.parentElement!.children).map(card => (card as HTMLElement).offsetLeft)).size)
     expect(columns).toBe(2)
     const combo = card.locator('.component-demo').getByRole('combobox')
-    const footer = (await card.locator('.component-source').boundingBox())!
+    const footer = (await card.locator('.documentation-entry').boundingBox())!
     const input = (await combo.boundingBox())!
-    // The first part of the underlying code-footer glyph lies before the menu's
+    // The first part of the underlying documentation-link glyph lies before the menu's
     // foreground option text, so these pixels measure actual backdrop transmission.
     const region = { x: input.x + 1, y: footer.y + 17, width: 15, height: 17 }
-    const closed = await darkestRed(page, region, `${opacity}-closed-code`)
+    const closed = await darkestRed(page, region, `${opacity}-closed-link`)
     expect(closed).toBeLessThan(160)
     const scroll = await page.evaluate(() => scrollY)
     await combo.focus()
@@ -66,8 +66,8 @@ test('actual masonry Autocomplete transmits underlying code glyphs as opacity ch
     await expect(menu).toBeVisible()
     await expect(menu).toHaveCSS('backdrop-filter', 'blur(2px) saturate(2)')
     expect(await page.evaluate(() => scrollY)).toBe(scroll)
-    expect((await card.locator('.component-source').boundingBox())!.y).toBe(footer.y)
-    const opened = await darkestRed(page, region, `${opacity}-opened-code`)
+    expect((await card.locator('.documentation-entry').boundingBox())!.y).toBe(footer.y)
+    const opened = await darkestRed(page, region, `${opacity}-opened-link`)
     samples.push(opened)
     expect(opened).toBeGreaterThan(closed)
     await combo.press('Escape')
@@ -81,18 +81,18 @@ test('actual masonry Autocomplete transmits underlying code glyphs as opacity ch
   expect(errors).toEqual([])
 })
 
-test('actual code and divider pixels are softened by blur without adding an opaque inner surface', async ({ page }) => {
+test('actual documentation-link and divider pixels are softened by blur without adding an opaque inner surface', async ({ page }) => {
   const glyphs: number[] = [], lines: number[] = []
   for (const blur of [2, 12]) {
     const card = await setGlass(page, 80 / 255 * 100, blur)
-    const footer = (await card.locator('.component-source').boundingBox())!
+    const footer = (await card.locator('.documentation-entry').boundingBox())!
     const combo = card.locator('.component-demo').getByRole('combobox')
     const input = (await combo.boundingBox())!
     await combo.focus()
     const menu = card.locator('.apple-field-menu')
     await expect(menu).toBeVisible()
     await expect(menu).toHaveCSS('backdrop-filter', `blur(${blur}px) saturate(2)`)
-    glyphs.push(await darkestRed(page, { x: input.x + 1, y: footer.y + 17, width: 15, height: 17 }, `${blur}-code`))
+    glyphs.push(await darkestRed(page, { x: input.x + 1, y: footer.y + 17, width: 15, height: 17 }, `${blur}-link`))
     lines.push(await darkestRed(page, { x: input.x + 215, y: footer.y - 6, width: 100, height: 14 }, `${blur}-divider`))
     const inner = await menu.locator('.apple-auto-size, .apple-auto-size__inner, ul, li').evaluateAll(elements => elements.map(element => getComputedStyle(element).backgroundColor))
     expect(inner.every(background => background === 'rgba(0, 0, 0, 0)')).toBe(true)

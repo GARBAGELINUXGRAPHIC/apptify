@@ -27,9 +27,10 @@ describe('glass preferences', () => {
     expect(Number(themeStyle(app)['--apple-glass-opacity'])).toBeCloseTo(.5, 12)
   })
 
-  it('persists with theme and motion and restores through a reload', () => {
+  it.each([false, true])('restores preferences and preserves theme tokens on glass reset (custom colors: %s)', customColors => {
     const first = createApple({ persist: true })
     first.theme.value.set('dark')
+    if (customColors) first.theme.value.setTokens({ accent: '#123456' })
     first.motion.value.set('none')
     first.glass.value.set({ opacity: 63.2, blur: 19 })
     const second = createApple({ persist: true })
@@ -37,8 +38,9 @@ describe('glass preferences', () => {
     expect(second.theme.value.name).toBe('dark')
     expect(second.motion.value.mode).toBe('none')
     expect(second.glass.value).toMatchObject({ opacity: 63.2, blur: 19 })
+    expect(second.theme.value.current.tokens.accent).toBe(first.theme.value.current.tokens.accent)
     second.glass.value.reset()
-    expect(JSON.parse(localStorage.getItem('apptify:preferences')!)).toEqual({ theme: 'dark', motion: 'none', ripple: false, glass: defaultGlassSettings })
+    expect(JSON.parse(localStorage.getItem('apptify:preferences')!)).toEqual({ theme: 'dark', themeTokens: customColors ? { dark: { accent: '#123456' } } : {}, motion: 'none', ripple: false, glass: defaultGlassSettings })
     second.dispose()
   })
 

@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleSearch",
   "source": "src/components/foundation.ts",
   "props": [
+    sizeProperty,
     {
       "name": "modelValue",
       "type": "string",

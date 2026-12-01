@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleDatePicker",
   "source": "src/components/date-picker.ts",
   "props": [
+    sizeProperty,
     {
       "name": "modelValue",
       "type": "string",

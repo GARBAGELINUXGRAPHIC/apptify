@@ -1,4 +1,4 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleButton",
@@ -16,12 +16,7 @@ export default defineHandbook({
       "default": "\"primary\"",
       "description": "primary 为主要操作，secondary 和 outline 为描边按钮，borderless 无背景和边框、悬停时显示灰色背景，danger 为危险操作。"
     },
-    {
-      "name": "size",
-      "type": "'small' | 'medium' | 'large'",
-      "default": "\"medium\"",
-      "description": "按钮尺寸：small、medium、large。窄屏下 small 保留至少 44px 的触控高度。"
-    },
+    sizeProperty,
     {
       "name": "icon",
       "type": "Component",

@@ -17,6 +17,7 @@ it('animates downward and caps a long distance at two seconds', async () => {
   frame(1000); expect(target.scrollTop).toBe(78750)
   frame(2000); expect(target.scrollTop).toBe(90000)
   await run.finished; expect(callbacks.size).toBe(0)
+  expect(run.cancelled).toBe(false)
 })
 it('changes duration with distance before reaching the cap', async () => {
   let run = scrollToWithMotion(target, 100)
@@ -30,6 +31,7 @@ it('replaces a different destination and settles the previous promise', async ()
   frame(200)
   const replacement = scrollToWithMotion(target, 0)
   await previous.finished; expect(callbacks.size).toBe(1)
+  expect(previous.cancelled).toBe(true)
   expect(scrollToWithMotion(target, 0)).toBe(replacement)
   frame(2200); await replacement.finished; expect(target.scrollTop).toBe(0)
 })
@@ -38,6 +40,7 @@ it('user input cancels an anchor without forcing its final position', async () =
   frame(100); const stopped = target.scrollTop
   window.dispatchEvent(new Event('wheel'))
   await run.finished; frame(2000); expect(target.scrollTop).toBe(stopped)
+  expect(run.cancelled).toBe(true)
   expect(callbacks.size).toBe(0)
 })
 it('skips animation when motion is disabled', async () => {
@@ -47,11 +50,24 @@ it('skips animation when motion is disabled', async () => {
   expect(target.scrollTo).toHaveBeenCalledWith({ top: 90000, behavior: 'instant' })
 })
 
-it('follows a moving anchor without extending the original deadline', async () => {
+it('follows a moving anchor and settles its layout on the next frame', async () => {
   let top = 90000
   const run = scrollToWithMotion(target, () => top)
   frame(1000); expect(target.scrollTop).toBe(78750)
   top += 58
-  frame(2000); await run.finished
-  expect(target.scrollTop).toBe(90058); expect(callbacks.size).toBe(0)
+  frame(2000); expect(target.scrollTop).toBe(90058)
+  top += 9
+  frame(2016); await run.finished
+  expect(target.scrollTop).toBe(90067); expect(callbacks.size).toBe(0)
+})
+
+it.each(['wheel', 'touchstart', 'keydown'])('cancels the final layout correction on %s', async type => {
+  const run = scrollToWithMotion(target, () => 90000)
+  frame(2000); expect(target.scrollTop).toBe(90000)
+  window.dispatchEvent(type === 'keydown' ? new KeyboardEvent(type, { key: 'PageDown' }) : new Event(type))
+  target.scrollTop = 91000
+  frame(2016); await run.finished
+  expect(target.scrollTop).toBe(91000)
+  expect(run.cancelled).toBe(true)
+  expect(callbacks.size).toBe(0)
 })

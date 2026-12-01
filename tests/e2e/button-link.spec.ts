@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('button sizes survive provider styles and icon-only buttons stay square on mobile', async ({ page }) => {
   await page.goto('/tests/e2e/fixtures/button-behavior.html')
-  for (const [size, height, fontSize] of [['small', '36px', '13px'], ['medium', '44px', '15px'], ['large', '50px', '17px']]) {
+  for (const [size, height, fontSize] of [['extra-small', '24px', '12px'], ['small', '28px', '13px'], ['medium', '36px', '14px'], ['large', '44px', '15px'], ['extra-large', '52px', '16px']]) {
     await expect(page.locator(`#${size}`)).toHaveCSS('height', height)
     await expect(page.locator(`#${size}`)).toHaveCSS('font-size', fontSize)
     const icon = page.locator(`#${size}-icon`)
@@ -12,8 +12,8 @@ test('button sizes survive provider styles and icon-only buttons stay square on 
   }
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('#small')).toHaveCSS('font-size', '13px')
-  await expect(page.locator('#small-icon')).toHaveCSS('width', '44px')
-  await expect(page.locator('#small-icon')).toHaveCSS('height', '44px')
+  await expect(page.locator('#small-icon')).toHaveCSS('width', '28px')
+  await expect(page.locator('#small-icon')).toHaveCSS('height', '28px')
 })
 
 test('button type performs native form actions and href navigates when available', async ({ page }) => {
@@ -45,9 +45,9 @@ test('button playground shows compact sizes and hides slot text when an icon is 
   const button = frame.getByRole('button', { name: '继续', exact: true })
   await expect(button).toBeVisible()
   await config.getByRole('combobox', { name: 'size', exact: true }).click()
-  await page.getByRole('option', { name: 'small', exact: true }).click()
+  await page.getByRole('option', { name: 's', exact: true }).click()
   await expect(button).toHaveCSS('font-size', '13px')
-  const compactSize = await button.evaluate(el => el.ownerDocument.defaultView!.innerWidth <= 600 ? '44px' : '36px')
+  const compactSize = '28px'
   await expect(button).toHaveCSS('height', compactSize)
   expect(await button.evaluate(el => el.getBoundingClientRect().width)).toBeLessThan(150)
   await config.getByRole('checkbox', { name: '使用 icon', exact: true }).check()

@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleTabBar",
   "source": "src/components/tabs.ts",
   "props": [
+    sizeProperty,
     {
       "name": "motion",
       "type": "'inherit' | 'auto' | 'full' | 'reduced' | 'none'",

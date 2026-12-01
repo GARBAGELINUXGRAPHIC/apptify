@@ -1,4 +1,4 @@
-export interface MotionScroll { finished: Promise<void>; cancel: () => void }
+export interface MotionScroll { finished: Promise<void>; readonly cancelled: boolean; cancel: () => void }
 const active = new WeakMap<HTMLElement | Window, { top: number; run: MotionScroll }>()
 
 export function cancelMotionScroll(target: HTMLElement | Window) { active.get(target)?.run.cancel() }
@@ -13,14 +13,14 @@ export function scrollToWithMotion(target: HTMLElement | Window, destination: nu
   const distance = top - start
   if (!animated || !distance) {
     target.scrollTo({ top, behavior: 'instant' })
-    return { finished: Promise.resolve(), cancel() {} }
+    return { finished: Promise.resolve(), cancelled: false, cancel() {} }
   }
   const duration = Math.min(2000, Math.max(180, Math.sqrt(Math.abs(distance)) * 20))
   const started = performance.now()
-  let frame = 0, done = false
+  let frame = 0, done = false, cancelled = false
   let resolve!: () => void
   const finished = new Promise<void>(complete => { resolve = complete })
-  const cancel = () => {
+  const finish = () => {
     if (done) return
     done = true
     cancelAnimationFrame(frame)
@@ -28,6 +28,7 @@ export function scrollToWithMotion(target: HTMLElement | Window, destination: nu
     for (const type of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(type, interrupt, true)
     resolve()
   }
+  const cancel = () => { if (!done) { cancelled = true; finish() } }
   const interrupt = (event: Event) => {
     if (event.type !== 'keydown' || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'].includes((event as KeyboardEvent).key)) cancel()
   }
@@ -38,9 +39,15 @@ export function scrollToWithMotion(target: HTMLElement | Window, destination: nu
     state.top = readTop()
     target.scrollTo({ top: progress === 1 ? state.top : state.top - (state.top - start) * (1 - progress) ** 3, behavior: 'instant' })
     if (progress < 1) frame = requestAnimationFrame(tick)
-    else cancel()
+    else if (typeof destination === 'function') frame = requestAnimationFrame(() => {
+      if (done) return
+      state.top = readTop()
+      target.scrollTo({ top: state.top, behavior: 'instant' })
+      finish()
+    })
+    else finish()
   }
-  const run = { finished, cancel }
+  const run = { finished, cancel, get cancelled() { return cancelled } }
   const state = { top, run }
   active.set(target, state)
   for (const type of ['wheel', 'touchstart', 'keydown']) window.addEventListener(type, interrupt, { capture: true, passive: true })

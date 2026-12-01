@@ -19,7 +19,7 @@ async function expectNoDocumentOverflow(page: Page) {
 async function loadOverviewImages(page: Page) {
   await expect(page.locator('.media-specimen .apple-image')).not.toHaveClass(/apple-image--mobile/)
   const images = page.locator('.media-specimen .apple-image img')
-  await expect(images).toHaveCount(12)
+  await expect(images).toHaveCount(3)
   await images.evaluateAll(async elements => {
     await Promise.all(elements.map(element => {
       const image = element as HTMLImageElement
@@ -46,7 +46,7 @@ for (const viewport of [
     await loadOverviewImages(page)
     await expectNoDocumentOverflow(page)
     await expect(page.locator('.specimen-product')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: '播放', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^(播放|暂停)$/ })).toBeVisible()
     const screenshot = await page.screenshot({ path: `/tmp/apptify-checks/${viewport.name}.png`, fullPage: true, animations: 'disabled' })
     expect(screenshot.byteLength).toBeGreaterThan(30_000)
   })
@@ -153,13 +153,13 @@ test('image lightbox loads real images, zooms, navigates, and returns focus afte
   const viewer = page.getByRole('dialog', { name: '图片预览', exact: true })
   await expect(viewer).toBeVisible()
   await expect.poll(() => viewer.locator('img').evaluateAll(images => images.some(image => image.complete && image.naturalWidth > 0))).toBe(true)
-  await expect(viewer.locator('.apple-viewer-count')).toHaveText('1 / 12')
+  await expect(viewer.locator('.apple-viewer-count')).toHaveText('1 / 3')
   const transforms = () => viewer.locator('.apple-viewer-canvas, .apple-viewer-image').evaluateAll(elements => elements.map(element => getComputedStyle(element).transform).join('|'))
   const beforeZoom = await transforms()
   await viewer.getByRole('button', { name: '放大', exact: true }).click()
   await expect.poll(transforms).not.toBe(beforeZoom)
   await viewer.getByRole('button', { name: '下一张', exact: true }).click()
-  await expect(viewer.locator('.apple-viewer-count')).toHaveText('2 / 12')
+  await expect(viewer.locator('.apple-viewer-count')).toHaveText('2 / 3')
   await expect(viewer.locator('.apple-viewer-image')).toHaveCount(1)
   await expect.poll(() => viewer.locator('img').evaluateAll(images => images.some(image => image.complete && image.naturalWidth > 0 && image.src.includes('airpods')))).toBe(true)
   await expect(viewer.locator('.apple-viewer-image')).toHaveAttribute('src', /airpods/)
@@ -168,7 +168,7 @@ test('image lightbox loads real images, zooms, navigates, and returns focus afte
   await page.screenshot({ path: '/tmp/apptify-checks/lightbox.png', animations: 'disabled' })
   await page.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
-  await expect(trigger).toBeFocused()
+  await expect(page.locator('.media-specimen .apple-image__slide-picture').nth(1)).toBeFocused()
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
 })
 

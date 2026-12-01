@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleTree",
   "source": "src/components/content.ts",
   "props": [
+    sizeProperty,
     {
       "name": "searchable",
       "type": "boolean",

@@ -1,8 +1,9 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   name: 'AppleSpeedDialItem', source: 'src/components/speed-dial.ts',
   props: [
+    sizeProperty,
     { name: 'label', type: 'string', default: 'undefined', required: true, description: '操作名称，图标按钮的可访问名称。' },
     { name: 'icon', type: 'Component', default: 'undefined', description: '图标组件；有图标且未提供默认插槽时显示圆形图标按钮。' },
     { name: 'disabled', type: 'boolean', default: 'false', description: '禁用此操作，保留按钮位置。' },

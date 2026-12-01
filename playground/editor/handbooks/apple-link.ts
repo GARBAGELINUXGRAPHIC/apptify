@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleLink",
   "source": "src/components/link.ts",
   "props": [
+    sizeProperty,
     {
       "name": "as",
       "type": "'a' | 'button'",

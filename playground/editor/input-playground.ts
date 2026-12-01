@@ -3,7 +3,7 @@ import exampleSource from './AppleInputExample.vue?raw'
 
 export function createInputConfig() {
   return {
-    type: 'text', label: '姓名', placeholder: '怎么称呼你', hint: '用于在应用中显示你的名称。', error: '',
+    size: 'm', type: 'text', label: '姓名', placeholder: '怎么称呼你', hint: '用于在应用中显示你的名称。', error: '',
     clearable: true, disabled: false, loading: false, required: false,
     prefixMode: 'none', prefix: '', prefixIcon: 'mail', suffixMode: 'none', suffix: '', suffixIcon: 'search', motion: 'inherit' as 'inherit' | 'auto' | 'full' | 'reduced' | 'none',
     name: 'name', ariaLabel: '', maxlength: '', autocomplete: 'off', min: '', max: '', step: '',
@@ -12,7 +12,7 @@ export function createInputConfig() {
 export type InputConfig = ReturnType<typeof createInputConfig>
 export function buildInputProps(config: InputConfig) {
   return {
-    type: config.type, label: config.label, placeholder: config.placeholder, hint: config.hint, error: config.error,
+    size: config.size, type: config.type, label: config.label, placeholder: config.placeholder, hint: config.hint, error: config.error,
     clearable: config.clearable, disabled: config.disabled, loading: config.loading, required: config.required,
     motion: config.motion, name: config.name || undefined,
     'aria-label': config.ariaLabel || (!config.label ? '演示输入框' : undefined),

@@ -1,9 +1,12 @@
 import { test, expect } from '@playwright/test'
+import inputDocument from '../../playground/editor/apple-input'
+
+const entryCount = inputDocument.props.length + inputDocument.events.length + inputDocument.slots.length + inputDocument.methods.length
 
 test('API tree follows reading position while preserving collapsed groups', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/component-docs/apple-input')
-  await expect(page.getByTestId('component-document').locator('.api-entry')).toHaveCount(17)
+  await expect(page.getByTestId('component-document').locator('.api-entry')).toHaveCount(entryCount)
   await page.waitForFunction(() => !document.getAnimations().some(animation => animation.playState === 'running' && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))))
   const tree = page.getByRole('tree', { name: '组件 API 树' })
   const scrollTo = async (id: string) => {
@@ -61,7 +64,7 @@ test('API tree animates between anchors and returns to the current hash without 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/component-docs/apple-input')
-  await expect(page.getByTestId('component-document').locator('.api-entry')).toHaveCount(17)
+  await expect(page.getByTestId('component-document').locator('.api-entry')).toHaveCount(entryCount)
   await expect(page.locator('#app > .apple-provider')).toHaveAttribute('data-apple-motion', 'full')
   await page.waitForFunction(() => !document.getAnimations().some(animation => animation.playState === 'running' && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))))
   for (const [name, id] of [['clearable', 'prop-clearable'], ['prefix', 'slot-prefix'], ['prefix', 'slot-prefix']]) {

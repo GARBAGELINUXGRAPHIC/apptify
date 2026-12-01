@@ -7,7 +7,7 @@ async function freeSmallPreview(page: Page, placement: 'center' | 'previous' | '
   const strip = figure.locator('.apple-image__gallery--compact')
   await expect.poll(() => figure.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true)
   const surface = figure.locator('.apple-image__surface')
-  await surface.hover()
+  await figure.locator('img').first().hover()
   await expect(figure.locator('.apple-image__arrows')).toHaveCSS('opacity', '1')
   await surface.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
   const metrics = await strip.evaluate(box => ({ stride: (box.children[1] as HTMLElement).offsetLeft, count: box.children.length, max: box.scrollWidth - box.clientWidth }))
@@ -81,6 +81,8 @@ test('ordinary tiled previews retain native scrolling', async ({ page }) => {
 test('free compact scrolling keeps arrows, full-view opening and closing usable', async ({ page }) => {
   await openComponent(page, 'apple-image')
   const figure = activeCard(page).locator('.demo-image .apple-image'), strip = figure.locator('.apple-image__gallery')
+  await strip.scrollIntoViewIfNeeded()
+  await expect.poll(() => figure.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true)
   const stride = await strip.evaluate(box => (box.children[1] as HTMLElement).offsetLeft)
   const bounds = (await strip.boundingBox())!
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)

@@ -1,5 +1,5 @@
 <template>
-  <article class="apple-card" :class="[mode === 'full' ? zoom : '', `${shadow}-shadow`, `apple-card--zoom-${zoom}`, `apple-card--shadow-${shadow}`]" :data-apple-motion="mode">
+  <article class="apple-card" :class="[mode === 'full' ? zoom : '', `${shadow}-shadow`, `apple-card--zoom-${zoom}`, `apple-card--shadow-${shadow}`]" :data-apple-motion="mode" :data-apple-size="normalizeSize(size)">
     <slot name="media"><img v-if="image" class="apple-card__image" :src="image" :alt="imageAlt" loading="lazy" /></slot>
     <div class="apple-card__body">
       <p v-if="eyebrow" class="apple-card__eyebrow">{{ eyebrow }}</p>
@@ -20,10 +20,11 @@
 
 <script setup lang="ts">
 import { computed, inject, type Component, type PropType } from 'vue'
+import { sizeProps, normalizeSize } from '../core/size'
 import { appleKey, motionProps, resolveMotion } from '../core/context'
 
 const props = defineProps({
-  ...motionProps,
+  ...sizeProps, ...motionProps,
   icon: [Object, Function, String] as PropType<Component | string>, iconColor: String,
   title: String, subtitle: String, text: String, eyebrow: String,
   image: String, imageAlt: { type: String, default: '' }, href: String,
@@ -37,7 +38,7 @@ const mode = computed(() => resolveMotion(props.motion, apple?.motion.value.mode
 <style scoped>
 /* Copied from springBootServer/vuetify-project/src/components/AppleCard.vue. */
 .apple-card {
-  padding: 12px;
+  padding: var(--apple-size-gap);
   border-radius: 18px;
   transition: all .3s cubic-bezier(0,0,.5,1);
 }
@@ -68,7 +69,7 @@ const mode = computed(() => resolveMotion(props.motion, apple?.motion.value.mode
 
 /* Apptify surface tokens and motion preferences replace Vuetify's app context. */
 .apple-card { position: relative; min-width: 0; overflow: hidden; background: var(--apple-surface); }
-.apple-card__body { padding: 12px 16px; }
+.apple-card__body { padding: var(--apple-size-gap) var(--apple-size-padding); }
 .apple-card[data-apple-motion=none] { transition: none; }
 .apple-card[data-apple-motion=reduced] { transition-duration: 80ms; }
 @media (hover: none), (pointer: coarse) { .apple-card:hover { transform: none; } }

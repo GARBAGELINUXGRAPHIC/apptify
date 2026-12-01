@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleCard",
   "source": "src/components/AppleCard.vue",
   "props": [
+    sizeProperty,
     {
       "name": "motion",
       "type": "'inherit' | 'auto' | 'full' | 'reduced' | 'none'",

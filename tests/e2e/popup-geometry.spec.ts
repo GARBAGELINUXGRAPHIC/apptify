@@ -169,7 +169,8 @@ test('real Tooltip flips below a top-edge anchor and exits upward', async ({ pag
   const panel = page.getByRole('tooltip'); await expect(panel).toBeVisible(); await page.waitForTimeout(350)
   expect((await geometry(panel)).bottom).toBeLessThan((await trigger.boundingBox())!.y)
   await trigger.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 18, behavior: 'instant' })); await page.waitForTimeout(80)
-  expect((await geometry(panel)).y).toBeGreaterThan((await trigger.boundingBox())!.y + 44)
+  const anchor = (await trigger.boundingBox())!
+  expect((await geometry(panel)).y).toBeGreaterThan(anchor.y + anchor.height)
   const frames = await closeFrames(page, '#apple-tooltip .apple-popover-anchor button')
   expect(frames.some(f => f.side === 'bottom' && f.dy < 0)).toBe(true)
 })
@@ -206,7 +207,7 @@ test('real inline Navibar flips above the bar, closes from that edge and resets 
   await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(350)
   expect((await geometry(panel)).right).toBeLessThanOrEqual(1432)
   await page.setViewportSize({width:390,height:900});await page.waitForTimeout(80)
-  expect((await geometry(panel)).right).toBeLessThanOrEqual(382)
+  await expect.poll(async () => (await geometry(panel)).right).toBeLessThanOrEqual(382)
   await trigger.evaluate(el=>(el as HTMLElement).click());await expect(panel).toBeHidden()
 })
 
@@ -264,7 +265,7 @@ test('an inline field inside a teleported Popover can extend beyond its parent w
   const parent=page.locator('.apple-popover'), before=await geometry(parent)
   await page.getByRole('combobox',{name:'Nested field'}).click();await page.waitForTimeout(350)
   const field=page.locator('.apple-field-menu'), p=await geometry(field), after=await geometry(parent)
-  expect(p.height).toBeGreaterThan(220);expect(p.bottom).toBeGreaterThan(after.bottom)
+  expect(p.height).toBeGreaterThan(5 * 36);expect(p.bottom).toBeGreaterThan(after.bottom)
   expect(Math.abs(before.y-after.y)).toBeLessThan(1);expect(after.side).toBe(before.side)
   const last=page.getByRole('option',{name:'Option 5',exact:true});await last.click()
   await expect(page.getByRole('combobox',{name:'Nested field'})).toHaveText('Option 5')

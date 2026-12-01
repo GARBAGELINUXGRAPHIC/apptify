@@ -1,4 +1,4 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, pixelSizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleSpinner",
@@ -10,12 +10,7 @@ export default defineHandbook({
       "default": "\"inherit\"",
       "description": "局部动效偏好。inherit 跟随外层；全局与系统的减少动效设置仍是上限。"
     },
-    {
-      "name": "size",
-      "type": "number",
-      "default": "22",
-      "description": "尺寸，数字按 px。"
-    },
+    pixelSizeProperty,
     {
       "name": "label",
       "type": "string",

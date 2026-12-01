@@ -53,7 +53,7 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(bar).toHaveCSS('backdrop-filter', 'none')
     const before = (await bar.boundingBox())!
     await expect.poll(async () => (await bar.boundingBox())!.width).toBe(width)
-    expect(before.height).toBe(width <= 640 ? 58 : 64)
+    expect(before.height).toBe(56)
     const boxes = await bar.locator('.brand, .user-trigger, .apple-navibar__toggle:not([hidden])').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()).sort((a, b) => a.left - b.left))
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.left).toBeGreaterThanOrEqual(boxes[i - 1]!.right)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

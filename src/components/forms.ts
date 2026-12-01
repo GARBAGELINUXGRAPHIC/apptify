@@ -1,5 +1,6 @@
+import { sizeProps, sizeAttrs, inputSizeKey, type AppleSizeName } from '../core/size'
 import { popupTransition, finishPopup, freezePopup } from '../core/popup-motion'
-import { defineComponent, h, useId, withDirectives, vShow, type PropType, type Slots, type VNodeChild } from 'vue'
+import { computed, provide, defineComponent, h, useId, withDirectives, vShow, type PropType, type Slots, type VNodeChild } from 'vue'
 import { IconCheck, IconChevronDown, IconEye, IconEyeOff, IconLoader2, IconMinus, IconPlus, IconStar, IconUpload, IconX } from '@tabler/icons-vue'
 import { AppleSelection, ripple } from '../core/motion'
 import { appleKey, resolveMotion, type AppleContext } from '../core/context'
@@ -15,6 +16,7 @@ export interface AppleCascaderOption extends AppleOption { children?: AppleCasca
 export interface AppleUploadRejection { file: File; reason: string }
 
 const fieldProps = {
+  ...sizeProps,
   label: { type: String, default: '' },
   hint: { type: String, default: '' },
   error: { type: String, default: '' },
@@ -29,7 +31,7 @@ const optionProps = {
 }
 interface FieldVm {
   label: string; hint: string; error: string; disabled: boolean; loading: boolean
-  required: boolean; motion: string; inputId: string
+  required: boolean; motion: string; inputId: string; size: AppleSizeName
   $attrs: Record<string, unknown>; $slots: Slots
 }
 function fieldId(vm: FieldVm): string { return String(vm.$attrs.id || vm.inputId) }
@@ -50,7 +52,7 @@ function controlAttrs(vm: FieldVm, hasLabel = !!vm.label) {
 function field(vm: FieldVm, control: VNodeChild, classes = '', error = vm.error): VNodeChild {
   return h('div', {
     class: ['apple-field', classes, { 'is-disabled': vm.disabled, 'has-error': !!error }],
-    'data-apple-motion': vm.motion,
+    'data-apple-motion': vm.motion, ...sizeAttrs(vm.size),
   }, [
     vm.label ? h('span', { class: 'apple-field__label', id: `${fieldId(vm)}-label` }, [vm.label, vm.required ? h('span', { 'aria-hidden': true, class: 'apple-field__required' }, ' *') : null]) : null,
     control,
@@ -68,6 +70,7 @@ export const AppleInput = defineComponent({
   name: 'AppleInput', inheritAttrs: false,
   props: { ...fieldProps, modelValue: { type: [String, Number], default: '' }, type: { type: String, default: 'text' }, placeholder: String, clearable: Boolean },
   emits: ['update:modelValue', 'change', 'clear'],
+  setup(props) { provide(inputSizeKey, computed(() => props.size)) },
   data() { return { inputId: useId(), passwordVisible: false } },
   methods: { focus() { (this.$refs.input as HTMLInputElement)?.focus() } },
   render() {
@@ -190,7 +193,7 @@ export const AppleCheckbox = defineComponent({
   emits: ['update:modelValue', 'change'],
   data() { return { inputId: useId() } },
   render() {
-    return h('div', { class: ['apple-field', { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion }, [
+    return h('div', { class: ['apple-field', { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion, ...sizeAttrs(this.size) }, [
       h('div', { class: 'apple-choice' }, [h('input', { ...controlAttrs(this, !!this.label || !!this.$slots.default), type: 'checkbox', class: ['apple-checkbox', this.$attrs.class], checked: this.modelValue, indeterminate: this.indeterminate, 'aria-checked': this.indeterminate ? 'mixed' : this.modelValue, onChange: (event: Event) => { const checked = (event.target as HTMLInputElement).checked; this.$emit('update:modelValue', checked); this.$emit('change', checked) } }), h('span', { class: 'apple-choice__label', id: `${fieldId(this)}-label` }, this.$slots.default?.() || this.label), this.loading ? spinner() : null]),
       this.error || this.hint ? h('p', { id: `${fieldId(this)}-message`, class: ['apple-field__message', { 'is-error': !!this.error }], role: this.error ? 'alert' : undefined }, this.error || this.hint) : null,
     ])
@@ -212,7 +215,7 @@ export const AppleSwitch = defineComponent({
   props: { ...fieldProps, modelValue: Boolean }, emits: ['update:modelValue', 'change'],
   data() { return { inputId: useId() } },
   render() {
-    return h('div', { class: ['apple-field', 'apple-switch-field', { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion }, [
+    return h('div', { class: ['apple-field', 'apple-switch-field', { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion, ...sizeAttrs(this.size) }, [
       h('div', { class: 'apple-switch-row' }, [
         h('span', { class: 'apple-switch__copy' }, [
           h('span', { class: 'apple-choice__label', id: `${fieldId(this)}-label` }, this.$slots.default?.() || this.label),
@@ -433,7 +436,7 @@ export const AppleFormField = defineComponent({
   props: { ...fieldProps, for: String }, data() { return { inputId: useId() } },
   render() {
     const id = this.for || fieldId(this)
-    return h('div', { ...this.$attrs, class: ['apple-field', this.$attrs.class, { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion }, [
+    return h('div', { ...this.$attrs, class: ['apple-field', this.$attrs.class, { 'has-error': !!this.error, 'is-disabled': this.disabled }], 'data-apple-motion': this.motion, ...sizeAttrs(this.size) }, [
       this.label ? h('span', { id: `${id}-label`, class: 'apple-field__label' }, [this.label, this.required ? h('span', { class: 'apple-field__required', 'aria-hidden': true }, ' *') : null]) : null,
       this.$slots.default?.({ id, disabled: this.disabled || this.loading, required: this.required, 'aria-label': this.$attrs['aria-label'], 'aria-labelledby': this.$attrs['aria-labelledby'] || (!this.$attrs['aria-label'] && this.label ? `${id}-label` : undefined), 'aria-invalid': !!this.error, 'aria-describedby': this.error || this.hint ? `${id}-message` : undefined }),
       this.error || this.hint ? h('p', { class: ['apple-field__message', { 'is-error': !!this.error }], id: `${id}-message`, role: this.error ? 'alert' : undefined }, this.error || this.hint) : null,
@@ -476,7 +479,7 @@ export const AppleCascader = defineComponent({
   },
   render() {
     return field(this, h('div', { class: ['apple-cascader', this.$attrs.class], role: 'group', 'aria-label': this.label || this.$attrs['aria-label'] }, [
-      ...this.levels.map((items, level) => h(AppleSelect, { key: level, items, modelValue: this.modelValue[level] ?? null, id: level === 0 ? fieldId(this) : `${fieldId(this)}-${level}`, name: this.name ? `${this.name}[${level}]` : undefined, disabled: this.disabled, loading: this.loading, required: this.required, motion: this.motion, placeholder: this.levelLabels[level] || this.placeholder, 'aria-label': this.levelLabels[level] || `${this.label || this.$attrs['aria-label'] || '级联选择'} 第 ${level + 1} 级`, 'onUpdate:modelValue': (value: AppleOptionValue | null) => this.choose(level, value) })),
+      ...this.levels.map((items, level) => h(AppleSelect, { size: this.size, key: level, items, modelValue: this.modelValue[level] ?? null, id: level === 0 ? fieldId(this) : `${fieldId(this)}-${level}`, name: this.name ? `${this.name}[${level}]` : undefined, disabled: this.disabled, loading: this.loading, required: this.required, motion: this.motion, placeholder: this.levelLabels[level] || this.placeholder, 'aria-label': this.levelLabels[level] || `${this.label || this.$attrs['aria-label'] || '级联选择'} 第 ${level + 1} 级`, 'onUpdate:modelValue': (value: AppleOptionValue | null) => this.choose(level, value) })),
     ]))
   },
 })

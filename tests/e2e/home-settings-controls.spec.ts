@@ -107,7 +107,7 @@ for (const width of [320, 390, 768, 1440]) {
       }
       if (route === '/') {
         const browse = await page.getByRole('link', { name: '浏览全部组件', exact: true }).boundingBox()
-        expect(browse!.height).toBeGreaterThanOrEqual(44)
+        expect(browse!.height).toBe(36)
       } else {
         await page.getByRole('button', { name: '深色', exact: true }).click()
         await expect(page.getByRole('button', { name: '深色', exact: true })).toHaveAttribute('aria-pressed', 'true')

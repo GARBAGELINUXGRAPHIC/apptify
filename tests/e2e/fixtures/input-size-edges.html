@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input size edges</title>
+  <style>body { margin: 0; } main { display: grid; gap: 12px; padding: 20px; } section { width: min(100%, 260px); min-width: 0; }</style>
+</head>
+<body><div id="app"></div><script type="module">
+import { createApp, h, ref } from 'vue'
+import { IconSearch } from '@tabler/icons-vue'
+import { AppleProvider, AppleInput, AppleButton, AppleLink, AppleTooltip, AppleSelect } from '/src/index.ts'
+
+const size = ref('xs'), childSize = ref(), disabled = ref(false), loading = ref(false), value = ref('Apptify'), clicks = ref(0), selected = ref(1), nestedValue = ref('内部')
+window.inputEdges = { size, childSize, disabled, loading, value, clicks, selected, nestedValue }
+const act = () => clicks.value++
+const action = (props = {}) => h(AppleButton, { size: childSize.value, disabled: disabled.value, onClick: act, ...props }, () => '发送')
+const items = [{ label: '第一项', value: 1 }, { label: '第二项', value: 2 }]
+const variants = {
+  button: () => action(),
+  icon: () => action({ iconOnly: true, icon: IconSearch, label: '搜索' }),
+  loading: () => action({ loading: true }),
+  wrapped: () => h('div', [h('span', [action()])]),
+  multiple: () => [h(AppleLink, { as: 'button', disabled: disabled.value, onClick: act }, () => '检测'), action()],
+  href: () => action({ href: '#destination', onClick: event => { event.preventDefault(); act() } }),
+  link: () => h(AppleLink, { href: '#destination', onClick: event => { event.preventDefault(); act() } }, () => '帮助'),
+  native: () => h('button', { type: 'button', disabled: disabled.value, onClick: act }, '发送'),
+  text: () => h('span', 'kg'),
+  long: () => h('span', '非常长的计量单位与不可分割的说明abcdefghijklmnop'),
+  longAction: () => h(AppleButton, { onClick: act }, () => '发送验证码并确认当前设备abcdefghijklmnop'),
+  tooltip: () => h(AppleTooltip, { text: '附加操作' }, () => action()),
+  select: () => h(AppleSelect, { size: size.value, items, modelValue: selected.value, 'onUpdate:modelValue': next => selected.value = next, label: '', 'aria-label': '后缀选择' }),
+  nested: () => h(AppleInput, { size: 's', modelValue: nestedValue.value, 'onUpdate:modelValue': next => nestedValue.value = next, 'aria-label': '内部输入', clearable: true }),
+}
+createApp({ render: () => h(AppleProvider, { motion: 'none' }, () => h('main', [
+  ...Object.entries(variants).flatMap(([variant, slot]) => ['prefix', 'suffix'].map(side => h('section', { id: `${side}-${variant}` }, [
+    h(AppleInput, { size: size.value, modelValue: value.value, 'onUpdate:modelValue': next => value.value = next, disabled: disabled.value, loading: loading.value, 'aria-label': `${side}-${variant}` }, { [side]: slot }),
+  ]))),
+  h('section', { id: 'combined' }, [h(AppleInput, { size: size.value, type: 'password', clearable: true, modelValue: value.value, 'onUpdate:modelValue': next => value.value = next, disabled: disabled.value, loading: loading.value, 'aria-label': '组合输入' }, { prefix: variants.icon, suffix: variants.multiple })]),
+  h(AppleButton, { id: 'outside', onClick: act }, () => '独立按钮'),
+  h('output', String(clicks.value)),
+])) }).mount('#app')
+</script></body></html>

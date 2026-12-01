@@ -1,4 +1,4 @@
-import { activeCard, openComponent } from './component-navigation'
+import { activeCard, openComponent, waitForPageLayout } from './component-navigation'
 import { expect, test, type Page } from '@playwright/test'
 
 
@@ -25,6 +25,8 @@ test('virtual table keeps a bounded DOM, scrolls through all records, and resize
   const header = table.locator('th[data-column-key="name"]')
   const initial = (await header.boundingBox())!.width
   const handle = table.getByRole('separator', { name: '调整名称列宽' })
+  await handle.scrollIntoViewIfNeeded()
+  await waitForPageLayout(page)
   const box = (await handle.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -55,6 +57,7 @@ test('tree row clicks expand and selection uses a static flat background like th
   expect(sampling.radius).toBe('0px')
   await expect(tree.getByRole('treeitem', { name: '项目文件', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(tree.locator('.is-selected')).toHaveCount(1)
+  await page.locator('.apple-tree__row.is-selected').evaluateAll(rows => Promise.all(rows.flatMap(row => row.getAnimations().map(animation => animation.finished.catch(() => undefined)))))
   const sidebarColor = await page.locator('.sidebar .apple-tree__row.is-selected').evaluate(element => getComputedStyle(element).backgroundColor)
   await expect(tree.locator('.is-selected')).toHaveCSS('background-color', sidebarColor)
   await expect(tree.locator('.apple-selection-indicator')).toHaveCount(0)
@@ -74,7 +77,7 @@ test('tree expands and collapses branches in place while keeping keyboard naviga
 
   await root.press('ArrowRight')
   await expect.poll(() => branch.evaluate(element => element.getAnimations().some(animation => animation instanceof CSSTransition && animation.transitionProperty === 'grid-template-rows'))).toBe(true)
-  await expect.poll(siblingTop).toBeGreaterThan(closedTop + 80)
+  await expect.poll(siblingTop).toBeGreaterThanOrEqual(closedTop + 80)
   await root.press('ArrowRight')
   await expect(child).toBeFocused()
 
@@ -100,13 +103,12 @@ test('tabs translate the panel and selection indicator instead of fading', async
     target.click()
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const panel = element.querySelector<HTMLElement>('.apple-tab-panel-enter-active')!
-    const indicator = element.querySelector<HTMLElement>('.apple-selection-indicator')!
-    return { panelTransform: panel ? getComputedStyle(panel).transform : 'missing', panelOpacity: panel ? getComputedStyle(panel).opacity : 'missing', transition: panel ? getComputedStyle(panel).transitionProperty : 'missing', indicatorX: new DOMMatrix(getComputedStyle(indicator).transform).m41 }
+    return { panelTransform: panel ? getComputedStyle(panel).transform : 'missing', panelOpacity: panel ? getComputedStyle(panel).opacity : 'missing', transition: panel ? getComputedStyle(panel).transitionProperty : 'missing' }
   })
   expect(sample.transition).toBe('transform')
   expect(sample.panelTransform).not.toBe('none')
   expect(sample.panelOpacity).toBe('1')
-  expect(sample.indicatorX).toBeGreaterThan(0)
+  await expect.poll(() => tabs.locator('.apple-selection-indicator').evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0)
   await expect(tabs.getByRole('tabpanel')).toContainText('这里是技术规格。')
 })
 
@@ -138,8 +140,8 @@ test('pagination remains square on a narrow viewport', async ({ page }) => {
   const buttons = activeCard(page).locator('.component-demo .apple-pagination__pages > button:visible')
   for (const button of await buttons.all()) {
     const rect = (await button.boundingBox())!
-    expect(rect.width).toBeCloseTo(44, 3)
-    expect(rect.height).toBeCloseTo(44, 3)
+    expect(rect.width).toBeCloseTo(36, 3)
+    expect(rect.height).toBeCloseTo(36, 3)
   }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })

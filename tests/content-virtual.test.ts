@@ -24,8 +24,20 @@ describe('AppleTable virtual rows', () => {
     const initialHeight = (wrapper.vm as unknown as { virtualizer: { getTotalSize(): number } }).virtualizer.getTotalSize()
     changing.push(...rows.slice(20, 40))
     await nextTick()
-    expect((wrapper.vm as unknown as { virtualizer: { getTotalSize(): number } }).virtualizer.getTotalSize()).toBe(initialHeight + 20 * 48)
+    expect((wrapper.vm as unknown as { virtualizer: { getTotalSize(): number } }).virtualizer.getTotalSize()).toBe(initialHeight + 20 * 40)
     expect(wrapper.get('table').attributes('aria-rowcount')).toBe('41')
+  })
+
+  it('remeasures rows on size changes and preserves an explicit row height', async () => {
+    wrapper = mount(AppleTable, { props: { rows: rows.slice(0, 20), columns, virtual: true, size: 'xs' } })
+    await nextTick()
+    const total = () => (wrapper!.vm as unknown as { virtualizer: { getTotalSize(): number } }).virtualizer.getTotalSize()
+    expect(total()).toBe(21 * 28)
+    await wrapper.setProps({ size: 'extra-large' })
+    expect(total()).toBe(21 * 56)
+    await wrapper.setProps({ rowHeight: 64, size: 's' })
+    expect(total()).toBe(34 + 20 * 64)
+    expect(wrapper.get('tbody tr[aria-rowindex]').attributes('style')).toContain('height: 64px')
   })
 
   it('renders a bounded window and updates indices after scrolling', async () => {

@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs } from '../core/size'
 import { popupTransition } from '../core/popup-motion'
 import { defineComponent, h, useId, type PropType, type VNodeChild } from 'vue'
 import { IconCalendarWeek, IconChevronLeft, IconChevronRight, IconClockHour3 } from '@tabler/icons-vue'
@@ -237,6 +238,7 @@ const TimeWheel = defineComponent({
 export const AppleDatePicker = defineComponent({
   name: 'AppleDatePicker', inheritAttrs: false,
   props: {
+    ...sizeProps,
     modelValue: { type: String, default: '' }, label: { type: String, default: '' }, hint: { type: String, default: '' }, error: { type: String, default: '' }, disabled: Boolean, loading: Boolean, required: Boolean,
     min: String, max: String, format: String, granularity: String,
     type: { type: String as PropType<'date' | 'month' | 'datetime-local' | 'time'>, default: 'date' },
@@ -381,11 +383,11 @@ export const AppleDatePicker = defineComponent({
     const message = this.error || this.hint, inactive = this.disabled || this.loading
     const panel = this.opened && !inactive ? h('div', { class: 'apple-date-menu', role: 'dialog', 'aria-label': this.label || '选择日期与时间', id: `${this.id}-calendar` }, [
       this.hasDate && this.hasTime
-        ? h(AppleTabBar, { class: 'apple-calendar__tabs', label: '日期与时间', motion: this.motion, modelValue: this.tab, items: [{ value: 'date', label: '日期' }, { value: 'time', label: '时间' }], 'onUpdate:modelValue': (value: string | number) => { this.tab = String(value) } }, { 'panel-date': () => this.renderCalendar(), 'panel-time': () => this.renderTime() })
+        ? h(AppleTabBar, { size: this.size, class: 'apple-calendar__tabs', label: '日期与时间', motion: this.motion, modelValue: this.tab, items: [{ value: 'date', label: '日期' }, { value: 'time', label: '时间' }], 'onUpdate:modelValue': (value: string | number) => { this.tab = String(value) } }, { 'panel-date': () => this.renderCalendar(), 'panel-time': () => this.renderTime() })
         : this.hasDate ? this.renderCalendar() : this.renderTime(),
       h('div', { class: 'apple-calendar__footer' }, [h('button', { type: 'button', class: 'apple-calendar__text', onClick: this.clear }, '清除'), h('button', { type: 'button', class: 'apple-calendar__text', disabled: this.nowDisabled, onClick: this.chooseNow }, '现在'), ripple(h('button', { type: 'button', class: 'apple-calendar__done', onClick: () => { this.close(); this.focus() } }, '完成'))]),
     ]) : null
-    return h('div', { class: ['apple-field', 'apple-date-field', this.$attrs.class, { 'has-error': !!this.error, 'is-disabled': inactive }], 'data-apple-motion': this.motion, 'data-apple-popup-open': this.opened ? true : undefined, onFocusout: (event: FocusEvent) => { if (event.relatedTarget && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) this.close() }, onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape') this.close() } }, [
+    return h('div', { ...sizeAttrs(this.size), class: ['apple-field', 'apple-date-field', this.$attrs.class, { 'has-error': !!this.error, 'is-disabled': inactive }], 'data-apple-motion': this.motion, 'data-apple-popup-open': this.opened ? true : undefined, onFocusout: (event: FocusEvent) => { if (event.relatedTarget && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) this.close() }, onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape') this.close() } }, [
       this.label ? h('span', { class: 'apple-field__label', id: `${this.id}-label` }, [this.label, this.required ? h('span', { 'aria-hidden': true, class: 'apple-field__required' }, ' *') : null]) : null,
       h('div', { class: 'apple-date-anchor' }, [
         h('div', { class: 'apple-date-input apple-input-wrap', role: 'group', 'aria-label': this.$attrs['aria-label'] || this.label || '日期与时间', 'aria-labelledby': this.$attrs['aria-labelledby'] || (!this.$attrs['aria-label'] && this.label ? `${this.id}-label` : undefined) }, [

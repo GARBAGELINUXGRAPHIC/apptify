@@ -47,7 +47,7 @@ Tabs、TabBar、SegmentedControl、DatePicker 日期/时间页签均不使用 Ri
 | 组件 | 主要 Props | Events / Slots / 说明 |
 | --- | --- | --- |
 | `AppleProvider` | `theme?: string`、`motion?: auto/full/reduced/none` | default slot；应用主题并自动挂载弹层宿主。无显式属性时复用插件上下文。 |
-| `AppleButton` | M；`variant=primary`（primary/secondary/outline/borderless/danger）、`size=medium`（small/medium/large）、`icon: Component`、`iconOnly`、`label`、`disabled`、`loading`、`ripple=true`、`href`、`type=button` | `click(event)`；default slot；borderless 默认透明无边框，悬停时显示灰色背景。图标位于文字右侧。纯图标按钮须提供 label。关闭动效时禁用 Ripple，其余模式遵循全局波纹开关。 |
+| `AppleButton` | M；`variant=primary`（primary/secondary/outline/borderless/danger）、`size=m`（xs/s/m/l/xl）、`icon: Component`、`iconOnly`、`label`、`disabled`、`loading`、`ripple=true`、`href`、`type=button` | `click(event)`；default slot；borderless 默认透明无边框，悬停时显示灰色背景。图标位于文字右侧。纯图标按钮须提供 label。关闭动效时禁用 Ripple，其余模式遵循全局波纹开关。 |
 | `AppleLink` | `as=a`（a/button）、`href`、`external`、`disabled`、`icon`、`iconOnly`、`label` | default slot；文字操作使用 as=button；external 使用新窗口并设置 `noopener noreferrer`。 |
 | `AppleCard` | M；`title`、`subtitle`、`text`、`eyebrow`、`icon: Component 或图片 URL`、`iconColor`、`image`、`imageAlt`、`href`、`zoom=none`（big/small/none）、`shadow=normal`（normal/static/focused/none） | default、media、icon、title、actions slots；href 为标题链接，不会把所有嵌套控件变成一个大按钮。 |
 | `AppleImage` | M；`gallery: AppleImageItem | (string/AppleImageItem)[]`（唯一来源，默认空数组，单图可传对象）；`preview=true`、`carousel=false`、`autoplay=true`、`interval=5000`（毫秒，仅 carousel）、`disabled=false`、`label`、`galleryLayout=compact`（compact/tiled/tiled-wrap，所有设备）、`galleryShape=natural`（natural/square）、`index=0`、`squared`、`aspectRatio='4/3'`、`fit=cover`（cover/contain） | caption 与 item({item,index,active}) slots；carousel 强制 compact、默认每 5 秒循环播放，悬停、聚焦、预览、拖动、页面隐藏或禁用时暂停，保留自由滚动；默认点击预览；统一预览交互，支持拖动、双击、捏合、平滑滚轮及键盘；连续滚轮累积目标并保持位置与速度，缩放、旋转、翻页与进退场分通道，可在动画途中继续操作；翻页按距离与速度使用 360–720ms 动画，放大图片随各自画布裁剪离场；底部单一胶囊按左旋转、缩小、可选名称、放大、右旋转排列，每次旋转 90°，旋转状态按图片保存；竖屏隐藏箭头、关闭及缩放按钮；完整渲染图片组，compact 在固定框内横滑，桌面横向滚轮或 Shift+滚轮平滑横滑，连续事件保留累计目标，停止后平滑吸附；一次手势可跨越多张，快速点击翻页延续当前位置和速度；hover 放大并使用 AppleCard 的悬停阴影，横屏多图的缩略图左右按钮仅在悬浮时淡入、移开时淡出，遵循 --apple-fast 与 --apple-ease 并对齐图片中间（单图小窗与全屏均无翻页箭头），跨多张点击小点时直接衔接当前画面与目标图并支持连续改选，tiled 等高横向平铺，溢出时使用浏览器原生横向滚动条，tiled-wrap 等宽保留图片比例，按列从上往下紧密堆叠，避免按行对齐产生空白；平铺 hover 只缩放当前图片；galleryShape=square 强制 1:1 并居中裁剪（覆盖 fit），squared 同样作用于图片组；`update:index`、`change(index)`；图片错误状态；squared 覆盖 aspectRatio。 |
@@ -113,13 +113,13 @@ validator 返回 `true` 才通过；字符串作为错误信息，`false` 显示
 | `AppleTable` | `columns: AppleColumn[]`、`rows: Record[]`、`rowKey=id`、`label`、`selectable`、`v-model:selected`、`v-model:sort-by`、`v-model:sort-direction`、`v-model:page`、`pageSize=0`、`loading`、`disabled`、`emptyText` | `sort({key,direction})`、`row-click(row)`；`cell-${key}` slot `{row,value,index}`、empty slot；本地排序/分页；pageSize=0 不分页。 |
 | `AppleTree` | `items: AppleTreeItem[]`、`v-model`、`v-model:expanded`、`disabled`、`label`、`searchable=true`、`mobileDirectory=true` | 默认顶部搜索；宽度 ≤900px 自动进入全局 SpeedDial 目录，无宿主保留原位。`select(item)`；item slot `{item,expanded,selected}`；递归 children；单选与键盘树导航，不含勾选联动。 |
 | `AppleList` | `items`、`v-model`、`selectable`、`border=false`、`disabled`、`label` | `select(item)`；item slot `{item,selected}`；selectable 时更新模型，否则 href 生成链接；`border` 显示条目分隔线。 |
-| `AppleAvatar` | `src`、`name='用户'`、`size=40`、`square` | `error(event)`；default slot；图片失败回退到姓名前两个字符。 |
-| `AppleAvatarGroup` | `items: {name,src?,value?}[]`、`max=4`、`size=36`、`label` | default slot 可替换头像集合；超出数量显示 +N。 |
+| `AppleAvatar` | `src`、`name='用户'`、`size=m`（40px，可传数字）、`square` | `error(event)`；default slot；图片失败回退到姓名前两个字符。 |
+| `AppleAvatarGroup` | `items: {name,src?,value?}[]`、`max=4`、`size=m`（40px，可传数字）、`label` | default slot 可替换头像集合；超出数量显示 +N。 |
 | `AppleBadge` | `value: string/number`、`max=99`、`dot`、`showZero`、`label`、`tone=danger` | default slot 为被标记内容；无 slot 可独立显示。 |
 | `AppleTag` | `tone=neutral`、`closable`、`disabled`、`label` | `close(event)`；default slot；关闭事件不自动删除父级数据。 |
 | `AppleAlert` | `v-model: boolean=true`、`title`、`message`、`tone=info`（info/success/warning/danger）、`closable` | `close()`；default slot 替代 message。 |
 | `AppleProgress` | `modelValue: number=0`、`max=100`、`label`、`indeterminate`、`showValue`、`tone=accent` | 用 `:model-value` 传入只读进度，不主动发出 update；不定进度省略 aria-valuenow。 |
-| `AppleSpinner` | `size=22`、`label='正在加载'` | default slot；状态语义与无动效退化。 |
+| `AppleSpinner` | `size=m`（22px，可传数字）、`label='正在加载'` | default slot；状态语义与无动效退化。 |
 | `AppleSkeleton` | `variant=text`（text/avatar/card/list/table/image）、`lines=3`、`rows=3`、`columns=4`、`width`、`height`、`avatar`、`animated=true`、`label` | lines 约束为 1–20；尺寸为数字时按 px。 |
 | `AppleEmpty` | `title`、`description` | icon/default slots。 |
 | `AppleDivider` | `label`、`vertical` | default slot；水平或垂直分隔语义。 |
@@ -135,7 +135,7 @@ validator 返回 `true` 才通过；字符串作为错误信息，`false` 显示
 
 `AppleColumn = { key: string; label: string; sortable?: boolean; align?: 'left'|'center'|'right'; width?: number|string; minWidth?: number; maxWidth?: number; resizable?: boolean }`。表格 rows 应提供稳定唯一的 `rowKey`。
 
-Table 另支持 `virtual=false`、`height=360`、`rowHeight=48`、`overscan=5`、`resizable=true` 和 `column-resize({key,width})`。列分隔线可拖拽，也可键盘左右调整。虚拟模式基于 TanStack Virtual，采用固定行高；与分页同时启用时，只虚拟化当前页。大列表通常设置 `pageSize=0`。不支持自动测量变高行或服务端分页协议。
+Table 另支持 `virtual=false`、`height=360`、`rowHeight`（默认跟随 size：28/34/40/48/56px）、`overscan=5`、`resizable=true` 和 `column-resize({key,width})`。列分隔线可拖拽，也可键盘左右调整。虚拟模式基于 TanStack Virtual，采用固定行高；与分页同时启用时，只虚拟化当前页。大列表通常设置 `pageSize=0`。不支持自动测量变高行或服务端分页协议。
 
 ```vue
 <apple-table
@@ -227,3 +227,24 @@ Modal slots：`title`、default `{close}`、footer `{close,confirm,cancel}`。�
 ## 验证边界
 
 这是当前接口清单，不是全平台兼容认证。自动化测试覆盖了部分状态与键盘交互；真实输入法、软键盘、触屏滚动、读屏器和各 WebView 行为需要在应用目标设备上验证。导入安全与服务端渲染 / hydration 是不同结论；当前不承诺未经验证的完整 SSR 支持。
+
+## 组件尺寸
+
+按钮、链接、搜索、卡片、表单控件、导航、数据展示与反馈组件支持 `size="xs | s | m | l | xl"`，默认 `m`。完整名称 `extra-small / small / medium / large / extra-large` 与简写等价。
+
+| size | xs | s | m | l | xl |
+| --- | --- | --- | --- | --- | --- |
+| 按钮、单行输入框高度 | 24px | 28px | 36px | 44px | 52px |
+| 基础字号 | 12px | 13px | 14px | 15px | 16px |
+| 表格行高 | 28px | 34px | 40px | 48px | 56px |
+
+尺寸同时调整内边距、图标和间距；多行内容按内容自然增高。头像、头像组和 Spinner 继续接受数字像素尺寸；虚拟表格的 `rowHeight`、弹层 `width`、Textarea `rows` 等显式设置继续生效。布局容器、图片和动效容器沿用自身的宽高与间距属性。移动端也保留所选尺寸，触屏操作可选择 l 或 xl。
+
+```vue
+<AppleButton size="s">保存</AppleButton>
+<AppleInput size="m" placeholder="姓名" />
+<AppleSelect size="large" :items="options" />
+<AppleTable size="xs" :columns="columns" :rows="rows" />
+```
+
+Input 的 prefix / suffix 内，AppleButton 和 AppleLink 未传 `size` 时响应式跟随输入框；显式 `size` 优先。嵌套 Input / Select 保留各自尺寸；较大子控件或换行内容会自然撑高外层。插槽中的自定义操作由使用方管理 disabled / loading，不会被输入框自动禁用。

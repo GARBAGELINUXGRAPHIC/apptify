@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleSwitch",
   "source": "src/components/forms.ts",
   "props": [
+    sizeProperty,
     {
       "name": "label",
       "type": "string",

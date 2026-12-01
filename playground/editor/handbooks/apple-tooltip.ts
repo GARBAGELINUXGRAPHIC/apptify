@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleTooltip",
   "source": "src/components/overlays.ts",
   "props": [
+    sizeProperty,
     {
       "name": "text",
       "type": "string",

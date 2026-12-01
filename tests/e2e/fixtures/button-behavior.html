@@ -8,7 +8,7 @@ createApp({
   data: () => ({ submits: 0, resets: 0 }),
   render() {
     return h(AppleProvider, null, () => [
-      h('div', { style: 'display:flex;gap:16px;align-items:center' }, ['small', 'medium', 'large'].flatMap(size => [
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:center' }, ['extra-small', 'small', 'medium', 'large', 'extra-large'].flatMap(size => [
         h(AppleButton, { id: size, size }, () => 'Continue'),
         h(AppleButton, { id: `${size}-icon`, size, icon: IconArrowRight, iconOnly: true, label: 'Continue' }, () => 'Hidden label'),
       ])),

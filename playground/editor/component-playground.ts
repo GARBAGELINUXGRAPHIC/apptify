@@ -14,7 +14,7 @@ export function propControl(entry: ApiEntry): PropControl {
     : enumType ? 'select' : entry.type === 'string' ? 'text' : entry.type === 'number' ? 'number'
     : /=>|Component|File\[\]/.test(entry.type) ? 'expression'
     : /\[\]|Record</.test(entry.type) && !entry.type.includes('undefined') ? 'json' : 'expression'
-  return { name: entry.name, kind, options, required: !!entry.required }
+  return { name: entry.name, kind, options: entry.name === 'size' && kind === 'select' ? options.filter(value => ['xs', 's', 'm', 'l', 'xl'].includes(value)) : options, required: !!entry.required }
 }
 
 function editableValue(control: PropControl, expression: string): string | boolean {
@@ -150,6 +150,7 @@ ${component}
 .example { display: grid; gap: 28px; padding: 28px 24px; min-width: 0; }
 .component-section { display: grid; gap: 20px; min-width: 0; }
 .component-section > :deep(.apple-button) { justify-self: start; }
+.component-section :deep(.apple-speed-dial) { position: relative; inset: auto; justify-self: end; }
 .actions { display: flex; flex-wrap: wrap; gap: 20px; }
 .events-section { border-top: 1px solid var(--apple-border); padding-top: 20px; min-width: 0; }
 .event-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }

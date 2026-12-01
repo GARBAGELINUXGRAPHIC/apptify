@@ -1,4 +1,4 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, pixelSizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleAvatarGroup",
@@ -22,12 +22,7 @@ export default defineHandbook({
       "default": "4",
       "description": "最多显示的头像数；超出显示 +N，负数按 0 处理。"
     },
-    {
-      "name": "size",
-      "type": "number",
-      "default": "36",
-      "description": "尺寸，数字按 px。"
-    },
+    pixelSizeProperty,
     {
       "name": "label",
       "type": "string",

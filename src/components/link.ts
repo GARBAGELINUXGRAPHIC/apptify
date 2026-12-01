@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs, useInputActionSize } from '../core/size'
 import { defineComponent, h, type Component, type PropType } from 'vue'
 import { IconArrowUpRight } from '@tabler/icons-vue'
 
@@ -5,13 +6,15 @@ export const AppleLink = defineComponent({
   name: 'AppleLink', inheritAttrs: false,
   emits: ['click'],
   props: {
+    ...sizeProps,
     as: { type: String as PropType<'a' | 'button'>, default: 'a' },
     href: String, external: Boolean, disabled: Boolean,
     icon: [Object, Function] as PropType<Component>, iconOnly: Boolean, label: String,
   },
+  setup(props) { return { actionSize: useInputActionSize(props) } },
   render() {
     return h(this.as, {
-      ...this.$attrs,
+      ...this.$attrs, ...sizeAttrs(this.actionSize()),
       class: ['apple-link', { 'apple-link--icon': this.iconOnly }, this.$attrs.class],
       'aria-label': this.label ?? this.$attrs['aria-label'],
       title: this.iconOnly ? this.label : this.$attrs.title,

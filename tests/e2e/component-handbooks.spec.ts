@@ -26,7 +26,7 @@ for (const item of catalog.filter(item => item.name !== 'AppleInput')) {
 
 test('every gallery card links to its own handbook', async ({ page }) => {
   await page.goto('/components')
-  await expect(page.locator('.documentation-entry a')).toHaveCount(catalog.length)
+  await expect(page.locator('.documentation-entry a[href^="/component-docs/"]')).toHaveCount(catalog.length)
   for (const item of catalog) await expect(page.locator(`#${componentId(item.name)} .documentation-entry a`)).toHaveAttribute('href', `/component-docs/${componentId(item.name)}`)
   await expect(page.locator('.component-source')).toHaveCount(0)
 })

@@ -1,5 +1,13 @@
 import type { ApiDefinition, ComponentDocument } from './contract'
 
+export const sizeProperty: ApiDefinition = {
+  "name": "size",
+  "type": "'xs' | 's' | 'm' | 'l' | 'xl' | 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'",
+  "default": "\"m\"",
+  "description": "组件尺寸：xs、s、m（默认）、l、xl；也接受 extra-small、small、medium、large、extra-large。"
+}
+export const pixelSizeProperty: ApiDefinition = { ...sizeProperty, type: `${sizeProperty.type} | number`, description: `${sizeProperty.description}数字表示自定义像素尺寸。` }
+
 type Definition = Omit<ComponentDocument, 'props' | 'events' | 'slots' | 'methods'> & {
   props: (ApiDefinition & { required?: boolean })[]
   events: ApiDefinition[]

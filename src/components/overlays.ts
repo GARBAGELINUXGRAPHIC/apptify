@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs } from '../core/size'
 import { createPopupPositioner, type PopupPositioner } from '../core/popup-placement'
 import { animatePopup, freezePopup, preparePopup, resetPopup } from '../core/popup-motion'
 import { OverlaySurface, showOverlaySurface, hideOverlaySurface } from '../core/overlay-surface'
@@ -184,6 +185,7 @@ function createModal(name: string, kind: ModalKind) {
     inheritAttrs: false,
     inject: { apple: { from: appleKey, default: undefined } },
     props: {
+    ...sizeProps,
       modelValue: { type: Boolean, default: false },
       title: { type: String, default: '' },
       message: { type: String, default: '' },
@@ -261,7 +263,7 @@ function createModal(name: string, kind: ModalKind) {
         'aria-label': this.title || this.ariaLabel,
         'aria-busy': this.loading || undefined,
         'data-apple-motion': this.resolvedMotion,
-        class: ['apple-modal', `apple-${kind}`, `apple-${kind}--${this.placement}`, `apple-overlay-tone--${this.tone}`],
+        ...sizeAttrs(this.size), class: ['apple-modal', `apple-${kind}`, `apple-${kind}--${this.placement}`, `apple-overlay-tone--${this.tone}`],
         style: { '--apple-overlay-width': typeof this.width === 'number' ? `${this.width}px` : this.width },
       }), [
         heading || this.closable ? h('header', { class: 'apple-modal-header' }, [
@@ -270,8 +272,8 @@ function createModal(name: string, kind: ModalKind) {
         ]) : null,
         h('div', { class: 'apple-modal-body' }, [h(AppleAutoSize, { motion: this.motion }, { default: () => this.$slots.default?.({ close: (value?: unknown) => this.dismiss('close', value) }) ?? (this.message ? [h('p', this.message)] : []) })]),
         this.showFooter || this.$slots.footer ? h('footer', { class: 'apple-modal-footer' }, this.$slots.footer?.({ close: (value?: unknown) => this.dismiss('close', value), confirm: this.confirm, cancel: this.cancel }) ?? [
-          this.cancelText ? h(AppleButton, { variant: kind === 'dialog' ? 'borderless' : 'secondary', disabled: this.loading, motion: this.motion, onClick: this.cancel }, { default: () => this.cancelText }) : null,
-          this.confirmText ? h(AppleButton, { variant: this.tone === 'danger' ? 'danger' : kind === 'dialog' ? 'borderless' : 'primary', loading: this.loading, disabled: this.loading, motion: this.motion, onClick: this.confirm }, { default: () => this.confirmText }) : null,
+          this.cancelText ? h(AppleButton, { size: this.size, variant: kind === 'dialog' ? 'borderless' : 'secondary', disabled: this.loading, motion: this.motion, onClick: this.cancel }, { default: () => this.cancelText }) : null,
+          this.confirmText ? h(AppleButton, { size: this.size, variant: this.tone === 'danger' ? 'danger' : kind === 'dialog' ? 'borderless' : 'primary', loading: this.loading, disabled: this.loading, motion: this.motion, onClick: this.confirm }, { default: () => this.confirmText }) : null,
         ]) : null,
       ])
       const backdrop = this.present ? withDirectives(h('div', {
@@ -314,6 +316,7 @@ export const AppleSnackbar = defineComponent({
   inheritAttrs: false,
   inject: { apple: { from: appleKey, default: undefined } },
   props: {
+    ...sizeProps,
     modelValue: { type: Boolean, default: true },
     message: { type: String, default: '' },
     title: { type: String, default: '' },
@@ -359,7 +362,7 @@ export const AppleSnackbar = defineComponent({
     const motion = motionOf(this, this.motion)
     const glyph = this.tone === 'success' ? IconCircleCheck : ['error', 'danger', 'warning'].includes(this.tone) ? IconAlertCircle : IconInfoCircle
     const notification = this.modelValue ? h('div', mergeProps(this.$attrs, {
-      class: ['apple-snackbar', `apple-snackbar--${this.tone}`],
+      ...sizeAttrs(this.size), class: ['apple-snackbar', `apple-snackbar--${this.tone}`],
       role: ['error', 'danger'].includes(this.tone) ? 'alert' : 'status',
       'aria-atomic': true, 'data-apple-motion': motion,
       style: { '--apple-overlay-duration': `${durationOf(motion)}ms` },
@@ -372,7 +375,7 @@ export const AppleSnackbar = defineComponent({
     }), [
       h(glyph, { class: 'apple-snackbar-symbol', size: 21, 'aria-hidden': true }),
       h('div', { class: 'apple-snackbar-content' }, this.$slots.default?.() ?? [this.title ? h('strong', this.title) : null, h('span', this.message)]),
-      this.action ? h(AppleLink, { as: 'button', class: 'apple-snackbar-action', onClick: () => this.$emit('action') }, { default: () => this.action }) : null,
+      this.action ? h(AppleLink, { size: this.size, as: 'button', class: 'apple-snackbar-action', onClick: () => this.$emit('action') }, { default: () => this.action }) : null,
       this.closable ? iconButton('关闭通知', IconX, () => this.close()) : null,
     ]) : null
     return presence('apple-toast', motion, notification, () => this.$emit('after-close'))
@@ -441,6 +444,7 @@ export const ApplePopover = defineComponent({
   inheritAttrs: false,
   inject: { apple: { from: appleKey, default: undefined } },
   props: {
+    ...sizeProps,
     modelValue: { type: Boolean, default: undefined },
     label: { type: String, default: '更多' },
     disabled: Boolean,
@@ -548,13 +552,13 @@ export const ApplePopover = defineComponent({
     const activator = this.$slots.activator?.({ props: activatorProps, open: () => this.setOpen(true), close: () => this.setOpen(false), isOpen: this.opened })
     const trigger = activator
       ? activator.map((node, index) => index === 0 ? cloneVNode(node, activatorProps) : node)
-      : [h(AppleButton, { variant: 'secondary', ...activatorProps }, { default: () => this.label })]
+      : [h(AppleButton, { size: this.size, variant: 'secondary', ...activatorProps }, { default: () => this.label })]
     const motion = motionOf(this, this.motion)
     const panel = this.present ? withDirectives(h('div', mergeProps(this.$attrs, {
       id, ref: 'panel', role: this.role, tabindex: this.role === 'tooltip' ? undefined : -1,
       'aria-label': this.role === 'tooltip' ? undefined : this.label,
       'data-apple-motion': motion,
-      class: ['apple-popover', this.panelClass],
+      ...sizeAttrs(this.size), class: ['apple-popover', this.panelClass],
       style: {
         zIndex: overlayZIndex(this.depth),
         width: typeof this.width === 'number' ? `${this.width}px` : this.width,
@@ -602,13 +606,14 @@ export const ApplePopover = defineComponent({
 export const AppleTooltip = defineComponent({
   name: 'AppleTooltip',
   props: {
+    ...sizeProps,
     text: { type: String, required: true },
     placement: { type: String as PropType<'top' | 'bottom' | 'left' | 'right'>, default: 'top' },
     disabled: Boolean,
     motion: motionProp,
   },
   render() {
-    return h(ApplePopover, {
+    return h(ApplePopover, { size: this.size,
       ...this.$attrs, role: 'tooltip', label: this.text, placement: this.placement,
       align: 'center', width: 'max-content', panelClass: 'apple-tooltip',
       openOnHover: true, trapFocus: false, disabled: this.disabled, motion: this.motion,
@@ -620,6 +625,7 @@ export const AppleMenu = defineComponent({
   name: 'AppleMenu',
   inheritAttrs: false,
   props: {
+    ...sizeProps,
     modelValue: { type: Boolean, default: undefined },
     label: { type: String, default: '操作' },
     items: { type: Array as PropType<AppleMenuItem[]>, default: () => [] },
@@ -648,7 +654,7 @@ export const AppleMenu = defineComponent({
     },
   },
   render() {
-    return h(ApplePopover, {
+    return h(ApplePopover, { size: this.size,
       ...this.$attrs, modelValue: this.modelValue ?? this.internalOpen,
       'onUpdate:modelValue': this.setOpen, label: this.label, disabled: this.disabled,
       role: 'menu', panelClass: 'apple-menu', motion: this.motion,
@@ -672,6 +678,7 @@ export const AppleActionSheet = defineComponent({
   name: 'AppleActionSheet',
   inheritAttrs: false,
   props: {
+    ...sizeProps,
     modelValue: Boolean,
     title: { type: String, default: '' },
     message: { type: String, default: '' },
@@ -694,9 +701,9 @@ export const AppleActionSheet = defineComponent({
   },
   render() {
     return h(AppleSheet, {
-      ...this.$attrs, modelValue: this.modelValue, title: this.title,
+      size: this.size,      ...this.$attrs, modelValue: this.modelValue, title: this.title,
       ariaLabel: this.title || '选择操作', motion: this.motion, showFooter: false,
-      class: 'apple-action-sheet',
+      ...sizeAttrs(this.size), class: 'apple-action-sheet',
       'onUpdate:modelValue': (value: boolean) => this.$emit('update:modelValue', value),
       onClose: (value: unknown, reason: string) => this.$emit('close', value, reason),
     }, {
@@ -707,7 +714,7 @@ export const AppleActionSheet = defineComponent({
           class: ['apple-action-sheet-item', { 'apple-action-sheet-item--danger': item.danger }],
           onClick: () => this.select(item),
         }, [item.icon ? h(item.icon, { size: 21, 'aria-hidden': true }) : null, h('span', [item.label, item.description ? h('small', item.description) : null])]), !item.disabled))),
-        this.cancelText ? h(AppleButton, {
+        this.cancelText ? h(AppleButton, { size: this.size,
           variant: 'secondary', class: 'apple-action-sheet-cancel',
           onClick: () => { this.$emit('update:modelValue', false); this.$emit('close', undefined, 'cancel') },
         }, { default: () => this.cancelText }) : null,

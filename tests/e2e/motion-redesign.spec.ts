@@ -1,4 +1,4 @@
-import { activeCard, openComponent, directoryItem } from './component-navigation'
+import { activeCard, openComponent, directoryItem, waitForPageLayout } from './component-navigation'
 import { expect, test, type Page } from '@playwright/test'
 
 
@@ -18,15 +18,17 @@ test('anchor navigation keeps one feed and preserves every preview', async ({ pa
   expect(await page.locator('main').evaluate(el => el.getAnimations().length)).toBe(0)
 })
 
-test('inline code disclosure does not replay page entrance or reset the demo', async ({ page }) => {
+test('switching handbook code and controls does not replay page entrance or reset the demo', async ({ page }) => {
   await openComponent(page, 'apple-textarea')
-  const input = activeCard(page).getByRole('textbox', { name: '个人简介', exact: true })
+  await activeCard(page).getByRole('link', { name: '代码与 API', exact: true }).click()
+  await waitForPageLayout(page)
+  const input = page.frameLocator('.vue-repl iframe').getByRole('region', { name: 'AppleTextarea 示例' }).locator('textarea')
   await input.fill('保留输入')
-  for (let i = 0; i < 2; i++) {
-    await activeCard(page).locator('.component-source').getByRole('button', { name: '代码与 API', exact: true }).click()
+  for (const mode of ['App.vue', '低代码', 'App.vue', '低代码']) {
+    await page.getByRole('tab', { name: mode, exact: true }).click()
     expect(await page.locator('main').evaluate(el => el.getAnimations().length)).toBe(0)
+    await expect(input).toHaveValue('保留输入')
   }
-  await expect(input).toHaveValue('保留输入')
 })
 
 test('text tabs change text color without hover or pressed backgrounds', async ({ page }) => {
@@ -72,7 +74,7 @@ test('component locator uses a static active highlight and does not filter', asy
 })
 
 test('Ripple stays translucent and action links never create it', async ({ page }) => {
-  const button = page.getByRole('button', { name: '播放', exact: true })
+  const button = page.getByRole('button', { name: /^(播放|暂停)$/ })
   await button.hover(); await page.mouse.down()
   const wave = button.locator('.v-ripple__animation')
   await expect(wave).toHaveCount(1)
@@ -84,6 +86,8 @@ test('Ripple stays translucent and action links never create it', async ({ page 
   await link.hover(); await page.mouse.down()
   await expect(link.locator('.v-ripple__container')).toHaveCount(0)
   await page.mouse.up()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
   const secondary = activeCard(page).locator('.component-demo .apple-button--secondary')
   expect(await secondary.evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('solid')
   for (const variant of ['secondary', 'outline']) {

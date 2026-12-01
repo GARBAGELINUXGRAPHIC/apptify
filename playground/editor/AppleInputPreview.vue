@@ -6,6 +6,7 @@
       <div class="config-heading"><h3>配置输入框</h3><AppleLink as="button" @click="reset">重置</AppleLink></div>
         <div class="preset-segments"><AppleSegmentedControl :model-value="preset" label="快速场景" :items="presets" @update:model-value="applyPreset(String($event))" /></div>
         <div class="preset-select"><AppleSelect :model-value="preset" label="快速场景" :items="presets" @update:model-value="applyPreset(String($event))" /></div>
+        <AppleSelect v-model="config.size" label="尺寸" :items="options(['xs', 's', 'm', 'l', 'xl'])" />
         <AppleSegmentedControl v-model="config.type" label="输入类型" :items="types" />
         <div class="config-grid">
           <AppleInput v-model="config.label" label="标签" hint="label" />

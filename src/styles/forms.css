@@ -17,14 +17,13 @@
 .apple-input-wrap > .apple-control, .apple-input-wrap > .apple-control:focus, .apple-input-wrap > .apple-control:focus-visible { border: 0; background: transparent; box-shadow: none; outline: none; }
 .apple-input-wrap > .apple-control:disabled { background: transparent; }
 .apple-field .apple-input-wrap:has(input:disabled) { background: var(--apple-surface-alt); border-color: var(--apple-surface-alt); }
-.apple-input__affix { display: inline-flex; align-items: center; flex-shrink: 0; max-width: 35%; padding-inline: 12px; color: var(--apple-secondary); overflow-wrap: anywhere; }
-.apple-input-wrap > .apple-input__affix:has(button) { align-self: stretch; align-items: stretch; gap: 0; max-width: none; padding: 0; }
-.apple-input-wrap > .apple-input__affix button { align-self: stretch; box-sizing: border-box; min-height: 44px; padding: 7px 12px; border-width: 1px; border-style: solid; border-radius: 0; line-height: 1.4; }
-.apple-input-wrap > .apple-input__affix button:not(.apple-button) { border-color: transparent; }
-.apple-input-wrap > .apple-input__affix .apple-button--icon, .apple-input-wrap > .apple-input__affix .apple-field__icon { width: 44px; height: auto; padding: 0; }
-.apple-input-wrap > .apple-field__icon { align-self: stretch; height: auto; min-height: 44px; padding: 0; border-radius: 0; }
-.apple-input-wrap > .apple-field__icon:first-child, .apple-input-wrap > .apple-input__affix:first-child > button:first-child { border-radius: 7px 0 0 7px; }
-.apple-input-wrap > .apple-field__icon:last-child, .apple-input-wrap > .apple-input__affix:last-child > button:last-child { border-radius: 0 7px 7px 0; }
+.apple-input__affix { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; max-width: 35%; padding-inline: 12px; color: var(--apple-secondary); overflow-wrap: anywhere; }
+.apple-input-wrap > .apple-input__affix:has(:is(button, a)) { align-self: stretch; align-items: stretch; gap: 0; max-width: 70%; padding: 0; }
+.apple-input__affix :is(.apple-button, .apple-link), .apple-input__affix > :is(button, a) { align-self: stretch; flex: 0 1 auto; min-width: 0; box-sizing: border-box; border-width: 1px; border-style: solid; border-radius: 0; vertical-align: top; overflow-wrap: anywhere; }
+.apple-input__affix .apple-link, .apple-input__affix > :is(button, a):not(.apple-button) { display: inline-flex; align-items: center; justify-content: center; border-color: transparent; }
+.apple-input-wrap > .apple-field__icon { align-self: stretch; height: auto; padding: 0; border-radius: 0; }
+.apple-input-wrap > .apple-field__icon:first-child, .apple-input__affix:first-child :is(.apple-button, .apple-link):first-child, .apple-input__affix:first-child > :is(button, a):first-child { border-radius: 7px 0 0 7px; }
+.apple-input-wrap > .apple-field__icon:last-child, .apple-input__affix:last-child :is(.apple-button, .apple-link):last-child, .apple-input__affix:last-child > :is(button, a):last-child { border-radius: 0 7px 7px 0; }
 .apple-input__affix + .apple-control { padding-inline-start: 0; }
 .apple-field__icon { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 6px; color: var(--apple-secondary); background: transparent; cursor: pointer; transition: background-color var(--apple-duration-fast, 120ms) ease, color var(--apple-duration-fast, 120ms) ease; }
 .apple-field__icon:hover:not(:disabled) { color: var(--apple-text); background: var(--apple-surface-alt); }

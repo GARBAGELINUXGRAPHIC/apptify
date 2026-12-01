@@ -50,29 +50,17 @@ test('appearance has four navigable settings with responsive columns and live de
   const motion = page.getByRole('radiogroup', { name: '全局动效', exact: true })
   await motion.getByText('完整', { exact: true }).click()
   const accordion = page.locator('.motion-sample').getByRole('button', { name: '预览效果', exact: true })
-  const rippleButton = page.locator('.ripple-sample').getByRole('button', { name: '试试点击波纹', exact: true })
-  // Observe the library's actual ripple nodes, rather than a decorative animation.
-  await rippleButton.evaluate(el => {
-    el.setAttribute('data-observed-waves', '0')
-    new MutationObserver(records => {
-      for (const record of records) for (const node of record.addedNodes) {
-        if (node instanceof Element && node.classList.contains('v-ripple__container')) {
-          el.setAttribute('data-observed-waves', String(Number(el.getAttribute('data-observed-waves')) + 1))
-        }
-      }
-    }).observe(el, { childList: true })
-  })
+  const rippleButton = page.getByRole('button', { name: '点击测试波纹', exact: true })
   await expect(accordion).toHaveAttribute('aria-expanded', 'true', { timeout: 6000 })
   await expect(accordion).toHaveAttribute('aria-expanded', 'false', { timeout: 6000 })
-  await expect.poll(() => rippleButton.getAttribute('data-observed-waves')).not.toBe('0')
-  await expect(page.locator('.ripple-click-count')).not.toHaveText('已点击 0 次')
+  await rippleButton.hover()
+  await page.mouse.down()
+  await expect(rippleButton.locator('.v-ripple__container')).toHaveCount(1)
+  await page.mouse.up()
+  await expect(rippleButton.locator('.v-ripple__container')).toHaveCount(0)
   await expect(page.locator('.glass-sample-colors')).toHaveCSS('animation-name', /sample-glass/)
   await page.getByRole('switch', { name: '点击波纹', exact: true }).uncheck()
-  // The demonstration releases an already queued press after 160ms.
-  await page.waitForTimeout(200)
-  const clicks = await page.locator('.ripple-click-count').textContent()
-  await page.waitForTimeout(2800)
-  await expect(page.locator('.ripple-click-count')).toHaveText(clicks!)
+  await rippleButton.click()
   await expect(rippleButton.locator('.v-ripple__container')).toHaveCount(0)
   await motion.getByText('减弱', { exact: true }).click()
   await expect(page.locator('.motion-sample .apple-accordion__region')).toHaveCSS('transition-duration', '0.08s')

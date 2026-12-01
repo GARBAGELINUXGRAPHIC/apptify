@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleNavibar",
   "source": "src/components/navibar.ts",
   "props": [
+    sizeProperty,
     {
       "name": "motion",
       "type": "'inherit' | 'auto' | 'full' | 'reduced' | 'none'",

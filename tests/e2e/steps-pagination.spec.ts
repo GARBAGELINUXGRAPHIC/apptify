@@ -180,7 +180,7 @@ test('switching global motion off cancels a running pagination indicator', async
   await expect.poll(()=>indicator.evaluate(el=>el.getAnimations().length)).toBe(0)
 })
 
-test('narrow pagination preserves 44px square targets by reducing pages and keeps its indicator aligned', async ({page}) => {
+test('narrow pagination preserves 36px medium targets by reducing pages and keeps its indicator aligned', async ({page}) => {
   await page.setViewportSize({width:320,height:900})
   await page.goto('/components#apple-pagination')
   const demo = page.locator('#apple-pagination .component-demo')
@@ -195,8 +195,8 @@ test('narrow pagination preserves 44px square targets by reducing pages and keep
     const bounds = await demo.boundingBox()
     for (const button of await track.locator(':scope > button').all()) {
       const rect = (await button.boundingBox())!
-      expect(rect.width).toBeCloseTo(44,3)
-      expect(rect.height).toBeCloseTo(44,3)
+      expect(rect.width).toBeCloseTo(36,3)
+      expect(rect.height).toBeCloseTo(36,3)
       expect(rect.x).toBeGreaterThanOrEqual(bounds!.x)
       expect(rect.x + rect.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + .1)
     }

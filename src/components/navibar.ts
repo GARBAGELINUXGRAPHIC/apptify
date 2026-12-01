@@ -1,3 +1,4 @@
+import { sizeProps, sizeAttrs } from '../core/size'
 import { defineComponent, h, markRaw, nextTick, useId, withDirectives, vShow, type PropType } from 'vue'
 import { popupTransition } from '../core/popup-motion'
 import { IconMenu2, IconX } from '@tabler/icons-vue'
@@ -10,7 +11,7 @@ export const AppleNavibar = defineComponent({
   inject: { apple: { from: appleKey, default: null } },
   setup: () => ({ uid: useId(), ...usePreviewNavigation() }),
   props: {
-    ...motionProps,
+    ...sizeProps, ...motionProps,
     items: { type: Array as PropType<AppleItem[]>, default: () => [] },
     modelValue: [String, Number] as PropType<AppleValue>,
     brand: { type: String, default: '' },
@@ -122,7 +123,7 @@ export const AppleNavibar = defineComponent({
       tabindex: item.disabled ? -1 : undefined, onClick: (event: MouseEvent) => this.select(item, event),
     }, this.$slots.item?.({ item, active: item.value === this.activeValue }) ?? item.label)))
     return h('div', {
-      ref: 'previewRoot', class: ['apple-navibar', { 'apple-navibar--fixed': this.fixed, 'is-collapsed': this.collapsed, 'is-open': this.open }],
+      ref: 'previewRoot', ...sizeAttrs(this.size), class: ['apple-navibar', { 'apple-navibar--fixed': this.fixed, 'is-collapsed': this.collapsed, 'is-open': this.open }],
       'data-apple-motion': mode, 'data-apple-scheme': context?.theme.value.current.scheme ?? 'light', 'data-preview-hidden': this.previewHidden || undefined,
       inert: this.previewHidden || undefined, 'aria-hidden': this.previewHidden || undefined,
     }, [

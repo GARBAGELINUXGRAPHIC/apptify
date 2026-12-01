@@ -1,9 +1,10 @@
-import { defineHandbook } from '../handbook'
+import { defineHandbook, sizeProperty } from '../handbook'
 
 export default defineHandbook({
   "name": "AppleTable",
   "source": "src/components/content.ts",
   "props": [
+    sizeProperty,
     {
       "name": "motion",
       "type": "'inherit' | 'auto' | 'full' | 'reduced' | 'none'",
@@ -103,8 +104,8 @@ export default defineHandbook({
     {
       "name": "rowHeight",
       "type": "number",
-      "default": "48",
-      "description": "虚拟行的固定高度，单位 px，实际至少 28；不支持自动测量可变行高。"
+      "default": "undefined",
+      "description": "虚拟行的固定高度，单位 px；未传时按 size 使用 28 / 34 / 40 / 48 / 56px，显式值至少 28；不支持自动测量可变行高。"
     },
     {
       "name": "overscan",

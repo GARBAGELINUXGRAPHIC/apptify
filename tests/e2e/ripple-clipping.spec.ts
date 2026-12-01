@@ -36,15 +36,16 @@ function pixelDiff(before: Buffer, after: Buffer, clip: Box, shape: Shape) {
   const a = PNG.sync.read(before), b = PNG.sync.read(after)
   expect([b.width, b.height]).toEqual([a.width, a.height])
   const scale = a.width / clip.width
+  const escapedSamples: unknown[] = []
   let changed = 0, escaped = 0, checked = 0
   for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
     const index = (y * a.width + x) * 4
     const difference = Math.max(...[0, 1, 2].map(c => Math.abs(a.data[index + c] - b.data[index + c])))
     const excluded = outside(shape, clip.x + (x + .5) / scale, clip.y + (y + .5) / scale)
     if (excluded) checked++
-    if (difference > 2) { changed++; if (excluded) escaped++ }
+    if (difference > 2) { changed++; if (excluded) { escaped++; if (escapedSamples.length < 5) escapedSamples.push({ x: clip.x + (x + .5) / scale, y: clip.y + (y + .5) / scale, difference }) } }
   }
-  return { changed, escaped, checked }
+  return { changed, escaped, checked, escapedSamples }
 }
 
 async function frameClip(locator: Locator): Promise<Box> {
@@ -80,7 +81,7 @@ async function checkWave(page: Page, control: Locator, label: string) {
     const hidden = await page.screenshot({ clip, animations: 'allow' })
     const diff = pixelDiff(hidden, visible, clip, shape)
     expect(diff.changed, `${label} has a visible wave at ${time}ms`).toBeGreaterThan(0)
-    expect(diff.escaped, `${label} stays within the rounded host at ${time}ms`).toBe(0)
+    expect(diff.escaped, `${label} stays within the rounded host at ${time}ms: ${JSON.stringify({ shape, clip, diff })}`).toBe(0)
     if (label === '#layering') {
       // A saturated, opaque foreground swatch must not be recolored by feedback.
       const a = PNG.sync.read(hidden), b = PNG.sync.read(visible)
