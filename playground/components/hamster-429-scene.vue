@@ -2,12 +2,18 @@
 <figure class="hp429-scene" :data-theme="theme" data-hamster-scene ref="root">
     <div class="hp429-window"><svg class="hp429-art" viewBox="0 0 1200 720" role="img" aria-labelledby="hp429-title hp429-desc" xmlns="http://www.w3.org/2000/svg">
   <title id="hp429-title">仓鼠与搬不完的包裹山</title>
-  <desc id="hp429-desc">镜头先近距离看一只使尽力气推箱子的仓鼠：它拼命蹬腿，身体发抖，额头冒汗，但每一步都把箱子向前推进。镜头逐渐拉远，露出远高于仓鼠的巨大包裹山。仓鼠把箱子推出左右两侧的画面，后续工人从山脚后接着搬运。包裹从画面上方不断落下，看不到投递者。</desc>
+  <desc id="hp429-desc">镜头先近距离看一只使尽力气推箱子的仓鼠：它拼命蹬腿，身体发抖，额头冒汗，但每一步都把箱子向前推进。镜头逐渐拉远，露出远高于仓鼠的巨大包裹山。仓鼠把箱子推出左右两侧的画面，后续工人从山脚后接着搬运。包裹从画面上方不断落下，碰到箱堆后沿两侧滑出画面。</desc>
   <defs>
     <linearGradient id="hp429-sky" x2=".3" y2="1"><stop stop-color="var(--hp-sky-top)"/><stop offset="1" stop-color="var(--hp-sky)"/></linearGradient>
     <linearGradient id="hp429-wood" x2=".9" y2=".2"><stop stop-color="#d6b17e"/><stop offset="1" stop-color="#b98e64"/></linearGradient>
-    <filter id="hp429-paper" x="-25%" y="-30%" width="160%" height="180%"><feDropShadow dx="1" dy="5" stdDeviation="2.7" flood-color="#39291e" flood-opacity=".14"/></filter>
-    <filter id="hp429-soft" x="-35%" y="-35%" width="180%" height="190%"><feDropShadow dx=".7" dy="2.8" stdDeviation="1.5" flood-color="#39291e" flood-opacity=".13"/></filter>
+    <linearGradient id="hp429-shade" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#665239" stop-opacity=".23"/><stop offset="1" stop-color="#665239" stop-opacity=".09"/></linearGradient>
+    <g id="hp429-box-shadow">
+      <path d="M-29-5 15-12 37-4 54 10 10 17-12 9Z" fill="url(#hp429-shade)"/>
+      <path d="M-29-5 15-12 32 2-12 9Z" fill="#584833" stroke="#584833" stroke-width="1.5" stroke-linejoin="round" opacity=".32"/>
+    </g>
+    <g id="hp429-grounded-parcel"><use href="#hp429-box-shadow"/><use href="#hp429-parcel"/></g>
+    <path id="hp429-worker-shade" d="M-47 7Q-42 4-20 5L24 5Q41 4 56 9L87 15 113 22Q102 27 84 24L51 19 12 15-28 11Z" fill="url(#hp429-shade)"/>
+    <path id="hp429-drop-shade" d="M-24-5 14-12 38-4 48 4 8 11-13 5Z" fill="#69583d" fill-opacity=".23"/>
     <clipPath id="hp429-frame"><path d="M35 83Q33 43 78 39L1097 24Q1153 24 1158 77L1180 602Q1182 652 1133 659L91 688Q37 688 34 636Z"/></clipPath>
     <pattern id="hp429-grain" width="41" height="37" patternUnits="userSpaceOnUse"><path d="M4 6h1m15 11h1m13-9h.7M9 29h1m26 3h.8" stroke="#5e472e" stroke-opacity=".11" stroke-width="1"/><path d="M8 11l3-1m13 16 3-1m-4-23 2-1" stroke="#fff8e5" stroke-opacity=".22" stroke-width=".7"/></pattern>
     <g id="hp429-pine"><path d="M0-130-37-66-25-68-50-22-29-28-62 27H58L29-26 49-20 22-68 35-63Z" fill="currentColor"/><path d="M0-130V27H58L29-26 49-20 22-68 35-63Z" fill="#fff8e0" opacity=".09"/><path d="M-3 20h7v29h-7Z" fill="currentColor"/></g>
@@ -31,7 +37,7 @@
       <path d="M-70 640Q103 603 292 603m-67 35 75-4m790 15 120 5m-196-24 71 4m-632 51 145-3" stroke="var(--hp-path-light)" stroke-width="2" fill="none" opacity=".6"/>
       <!-- Small fence and a complete tree, both behind the running lane. -->
       <g fill="#b09c73"><path d="m98 412 9-10 10 10 1 73-17 4Zm79-11 8-9 10 10 1 72-17 3Zm83-3 9-9 10 10-1 68-17 2Z"/><path d="m89 425 202-16v11L89 439Zm3 32 199-16v10L92 470Z"/></g>
-      <g filter="url(#hp429-paper)">
+      <g>
         <path d="m154 241 40-4 6 99 38-37 15 8-51 58-4 111-48 4 18-39 4-79-34-36-32-12 4-16 43 17 17 18Z" fill="#aa8059"/>
         <path d="m175 247 19-10 6 99 38-37 15 8-51 58-4 111-22 2 11-47-3-94Z" fill="#896c4d"/>
         <path d="m172 366 3 55m-8 25-7 23m31-128 27-26" stroke="#dfbd86" stroke-width="1.5" fill="none" opacity=".6"/>
@@ -44,14 +50,16 @@
         <path d="m106 145 64 73m-22-31 18 72 91 58" fill="none" stroke="#f7e5ae" stroke-width="1.3" opacity=".38"/>
       </g>
 
-      <!-- Falling deliveries start above the frame; the pile hides their far-side landing. -->
+      <path d="M304 612 350 598 992 599 1049 616 1061 633 1036 650 1044 660 988 675 970 691 934 696 878 684 813 680 737 665 675 661 595 647 526 642 437 629 367 625Z" fill="url(#hp429-shade)" opacity=".62"/>
+      <g data-part="drop-ground-shadows"></g>
       <g data-part="sky-parcels"></g>
-      <g data-part="pile-back"><g data-part="pile-shadow" fill="#6b6550">
-  <ellipse cx="674" cy="623" rx="384" ry="30" opacity=".10"/>
-  <ellipse cx="674" cy="619" rx="333" ry="20" opacity=".07"/>
-</g>
-<g data-part="pile-back-boxes">
-<g data-pile-rock="0" data-surface-x="688.835" data-surface-y="107.744"><use data-pile-box="98" href="#hp429-parcel" transform="translate(691 162) rotate(-4) scale(1.30)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/></g>
+      <g data-part="hero-box" transform="translate(1146 601) scale(1.32)"><use href="#hp429-grounded-parcel"/></g>
+      <g data-part="left-box" transform="translate(200 603) scale(1.1)"><use href="#hp429-grounded-parcel"/></g>
+      <g data-part="skid-dust" fill="#f2dfb6"></g>
+      <g data-part="push-workers"></g>
+      <g data-part="sweat" fill="#81aab1"></g>
+      <g data-part="pile-back"><g data-part="pile-back-boxes">
+<g data-pile-rock="0" data-surface-x="649.311" data-surface-y="106.272"><use data-pile-box="98" href="#hp429-parcel" transform="translate(691 162) rotate(-4) scale(1.30)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/></g>
 <use data-pile-box="99" href="#hp429-parcel" transform="translate(737 173) rotate(6) scale(1.15)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="95" href="#hp429-parcel" transform="translate(704 182) rotate(7) scale(1.05)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="97" href="#hp429-parcel" transform="translate(785 193) rotate(8) scale(1.08)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
@@ -64,8 +72,8 @@
 <use data-pile-box="91" href="#hp429-parcel" transform="translate(718 241) rotate(7) scale(1.30)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="84" href="#hp429-parcel" transform="translate(636 264) rotate(5) scale(1.02)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
 <use data-pile-box="86" href="#hp429-parcel" transform="translate(739 268) rotate(8) scale(1.15)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
-<g data-pile-rock="2" data-surface-x="849.133" data-surface-y="234.654"><use data-pile-box="88" href="#hp429-parcel" transform="translate(819 272) rotate(9) scale(1.04)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/></g>
-<g data-pile-rock="1" data-surface-x="578.614" data-surface-y="229.586"><use data-pile-box="83" href="#hp429-parcel" transform="translate(583 277) rotate(-7) scale(1.14)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/></g>
+<g data-pile-rock="2" data-surface-x="858.215" data-surface-y="237.145"><use data-pile-box="88" href="#hp429-parcel" transform="translate(819 272) rotate(9) scale(1.04)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/></g>
+<g data-pile-rock="1" data-surface-x="543.935" data-surface-y="230.111"><use data-pile-box="83" href="#hp429-parcel" transform="translate(583 277) rotate(-7) scale(1.14)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/></g>
 <use data-pile-box="87" href="#hp429-parcel" transform="translate(791 280) rotate(-6) scale(1.27)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="85" href="#hp429-parcel" transform="translate(687 281) rotate(-4) scale(1.31)" style="--parcel-top:#b9c4c3;--parcel-side:#80918f;--parcel-front:#a0b1ad;--parcel-tape:#d7dace"/>
 <use data-pile-box="77" href="#hp429-parcel" transform="translate(601 305) rotate(-5) scale(1.03)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
@@ -87,7 +95,7 @@
 <use data-pile-box="60" href="#hp429-parcel" transform="translate(537 391) rotate(-5) scale(1.04)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
 <use data-pile-box="62" href="#hp429-parcel" transform="translate(644 395) rotate(-8) scale(1.12)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
 <use data-pile-box="66" href="#hp429-parcel" transform="translate(848 398) rotate(5) scale(1.11)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
-<g data-pile-rock="3" data-surface-x="466.976" data-surface-y="354.405"><use data-pile-box="59" href="#hp429-parcel" transform="translate(480 404) rotate(8) scale(1.10)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/></g>
+<g data-pile-rock="3" data-surface-x="455.300" data-surface-y="350.542"><use data-pile-box="59" href="#hp429-parcel" transform="translate(480 404) rotate(8) scale(1.10)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/></g>
 <use data-pile-box="63" href="#hp429-parcel" transform="translate(697 407) rotate(4) scale(1.29)" style="--parcel-top:#bac5a4;--parcel-side:#7f9279;--parcel-front:#a2b28f;--parcel-tape:#d4d9bb"/>
 <use data-pile-box="67" href="#hp429-parcel" transform="translate(886 407) rotate(-9) scale(1.09)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="61" href="#hp429-parcel" transform="translate(589 410) rotate(6) scale(1.30)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
@@ -96,7 +104,7 @@
 <use data-pile-box="54" href="#hp429-parcel" transform="translate(715 434) rotate(7) scale(1.08)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
 <use data-pile-box="56" href="#hp429-parcel" transform="translate(817 437) rotate(5) scale(1.11)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
 <use data-pile-box="52" href="#hp429-parcel" transform="translate(609 438) rotate(8) scale(1.15)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
-<g data-pile-rock="4" data-surface-x="944.292" data-surface-y="404.218"><use data-pile-box="58" href="#hp429-parcel" transform="translate(913 443) rotate(9) scale(1.08)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/></g>
+<g data-pile-rock="4" data-surface-x="953.724" data-surface-y="406.805"><use data-pile-box="58" href="#hp429-parcel" transform="translate(913 443) rotate(9) scale(1.08)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/></g>
 <use data-pile-box="49" href="#hp429-parcel" transform="translate(454 446) rotate(-7) scale(1.14)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
 <use data-pile-box="55" href="#hp429-parcel" transform="translate(767 448) rotate(-8) scale(1.27)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="51" href="#hp429-parcel" transform="translate(558 450) rotate(-4) scale(1.31)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
@@ -138,33 +146,25 @@
 <use data-pile-box="15" href="#hp429-parcel" transform="translate(471 574) rotate(5) scale(1.31)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="23" href="#hp429-parcel" transform="translate(884 575) rotate(-7) scale(1.32)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
 <use data-pile-box="19" href="#hp429-parcel" transform="translate(679 576) rotate(-5) scale(1.34)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
-<use data-pile-box="4" href="#hp429-parcel" transform="translate(559 606) rotate(-8) scale(1.30)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
-<use data-pile-box="10" href="#hp429-parcel" transform="translate(894 607) rotate(-7) scale(1.32)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
-<use data-pile-box="5" href="#hp429-parcel" transform="translate(616 609) rotate(5) scale(1.25)" style="--parcel-top:#bac5a4;--parcel-side:#7f9279;--parcel-front:#a2b28f;--parcel-tape:#d4d9bb"/>
-<use data-pile-box="11" href="#hp429-parcel" transform="translate(949 609) rotate(6) scale(1.12)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
-<use data-pile-box="0" href="#hp429-parcel" transform="translate(337 610) rotate(-4) scale(1.10)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
-<use data-pile-box="6" href="#hp429-parcel" transform="translate(672 610) rotate(-3) scale(1.34)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
-<use data-pile-box="12" href="#hp429-parcel" transform="translate(1005 612) rotate(-3) scale(1.04)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
+<use data-pile-box="4" href="#hp429-grounded-parcel" transform="translate(559 606) rotate(-8) scale(1.30)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
+<use data-pile-box="10" href="#hp429-grounded-parcel" transform="translate(894 607) rotate(-7) scale(1.32)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
+<use data-pile-box="5" href="#hp429-grounded-parcel" transform="translate(616 609) rotate(5) scale(1.25)" style="--parcel-top:#bac5a4;--parcel-side:#7f9279;--parcel-front:#a2b28f;--parcel-tape:#d4d9bb"/>
+<use data-pile-box="11" href="#hp429-grounded-parcel" transform="translate(949 609) rotate(6) scale(1.12)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
+<use data-pile-box="0" href="#hp429-grounded-parcel" transform="translate(337 610) rotate(-4) scale(1.10)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
+<use data-pile-box="6" href="#hp429-grounded-parcel" transform="translate(672 610) rotate(-3) scale(1.34)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
+<use data-pile-box="12" href="#hp429-grounded-parcel" transform="translate(1005 612) rotate(-3) scale(1.04)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
 </g></g>
-      <!-- The front row hides incoming workers until they emerge from the hill. -->
-      <ellipse data-part="hero-shadow" cx="1060" cy="633" rx="49" ry="8" fill="#796344" opacity=".16"/>
-      <g data-part="hero-box" transform="translate(1060 620) scale(1.32)"><use href="#hp429-parcel"/></g>
-      <ellipse data-part="left-shadow" cx="220" cy="634" rx="43" ry="7" fill="#796344" opacity=".15"/>
-      <g data-part="left-box" transform="translate(220 623) scale(1.1)"><use href="#hp429-parcel"/></g>
-      <g data-part="skid-dust" fill="#f2dfb6"></g>
-      <g data-part="push-workers"></g>
-      <g data-part="sweat" fill="#81aab1"></g>
       <g data-part="pile-front"><g data-part="pile-front-boxes">
-<use data-pile-box="1" href="#hp429-parcel" transform="translate(410 638) rotate(-2) scale(2.10)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
-<use data-pile-box="3" href="#hp429-parcel" transform="translate(516 638) rotate(-1) scale(2.08)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
-<use data-pile-box="7" href="#hp429-parcel" transform="translate(773 638) rotate(1) scale(2.10)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
-<use data-pile-box="9" href="#hp429-parcel" transform="translate(865 638) rotate(1) scale(2.10)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
-<use data-pile-box="2" href="#hp429-parcel" transform="translate(464 639) rotate(2) scale(2.12)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
-<use data-pile-box="8" href="#hp429-parcel" transform="translate(820 639) rotate(-2) scale(2.12)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
+<use data-pile-box="1" href="#hp429-grounded-parcel" transform="translate(395 620) rotate(-2) scale(1.18)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
+<use data-pile-box="3" href="#hp429-grounded-parcel" transform="translate(508 621) rotate(-1) scale(1.26)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
+<use data-pile-box="7" href="#hp429-grounded-parcel" transform="translate(747 618) rotate(1) scale(1.21)" style="--parcel-top:#dfb17a;--parcel-side:#a77d58;--parcel-front:#c18f5e;--parcel-tape:#e8c999"/>
+<use data-pile-box="9" href="#hp429-grounded-parcel" transform="translate(858 621) rotate(1) scale(1.17)" style="--parcel-top:#e6be82;--parcel-side:#ae8055;--parcel-front:#c89b62;--parcel-tape:#edd3a5"/>
+<use data-pile-box="2" href="#hp429-grounded-parcel" transform="translate(453 624) rotate(1) scale(1.25)" style="--parcel-top:#edcf99;--parcel-side:#b99466;--parcel-front:#d9b77c;--parcel-tape:#f3deb1"/>
+<use data-pile-box="8" href="#hp429-grounded-parcel" transform="translate(802 624) rotate(-2) scale(1.29)" style="--parcel-top:#e7c38b;--parcel-side:#b58b5e;--parcel-front:#cea36e;--parcel-tape:#eed29f"/>
 </g></g>
+      <image :href="pileContactShade" x="300" y="90" width="750" height="545"/>
       <g data-part="impact-dust" fill="#f2d8a6"></g>
       <g data-part="actors"><g data-actor="0" style="--ham-fur:#c89a60;--ham-light:#e3bb82;--ham-shade:#aa784c" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -223,7 +223,6 @@
 </g>
 </g>
 <g data-actor="1" style="--ham-fur:#aaa998;--ham-light:#cfceb8;--ham-shade:#868b7d" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -282,7 +281,6 @@
 </g>
 </g>
 <g data-actor="2" style="--ham-fur:#ddc799;--ham-light:#f0dfb8;--ham-shade:#b9a37b" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -341,7 +339,6 @@
 </g>
 </g>
 <g data-actor="3" style="--ham-fur:#c89a60;--ham-light:#e3bb82;--ham-shade:#aa784c" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -400,7 +397,6 @@
 </g>
 </g>
 <g data-actor="4" style="--ham-fur:#aaa998;--ham-light:#cfceb8;--ham-shade:#868b7d" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -459,7 +455,6 @@
 </g>
 </g>
 <g data-actor="5" style="--ham-fur:#ddc799;--ham-light:#f0dfb8;--ham-shade:#b9a37b" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -518,7 +513,6 @@
 </g>
 </g>
 <g data-actor="6" style="--ham-fur:#c89a60;--ham-light:#e3bb82;--ham-shade:#aa784c" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -577,7 +571,6 @@
 </g>
 </g>
 <g data-actor="7" style="--ham-fur:#aaa998;--ham-light:#cfceb8;--ham-shade:#868b7d" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -636,7 +629,6 @@
 </g>
 </g>
 <g data-actor="8" style="--ham-fur:#ddc799;--ham-light:#f0dfb8;--ham-shade:#b9a37b" transform="translate(-300 540)">
-  <ellipse class="ham-shadow" cx="0" cy="7" rx="54" ry="7" fill="#68583e" opacity=".16"/>
 <g class="hamster-shape">
   <g class="ham-foot-back">
     <path d="M-45-9Q-34-13-25-6L-20-1-12 1Q-8 4-14 7L-42 7Q-50 5-49 1Z" fill="var(--ham-shade,#aa784c)"/>
@@ -707,6 +699,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { parcelGravity, traceParcel } from './parcel-motion'
+import { shadowStamp } from './parcel-shadow'
+import pileContactShade from './hamster-429-pile-shade.svg'
 
 const props = defineProps<{ theme: 'light' | 'dark'; motion: 'full' | 'reduced' | 'none'; paused: boolean }>()
 const uid = `hp429-${useId()}-`
@@ -751,7 +746,6 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
   const part = (name: string) => findElement<SVGElement>(svg, `[data-part="${name}"]`)
   const camera = part('camera'), sky = part('sky-parcels'), sweat = part('sweat');
   const heroBox = part('hero-box'), leftBox = part('left-box');
-  const heroShadow = part('hero-shadow'), leftShadow = part('left-shadow');
   const impactDust = part('impact-dust'), skidDust = part('skid-dust');
   const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const ease = (x: number) => { const v = clamp(x); return v * v * (3 - 2 * v); };
@@ -763,16 +757,36 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
     parent.appendChild(el); return el;
   };
   const parcelRef = '#' + ids.get('hp429-parcel');
-  const actors = Array.from(svg.querySelectorAll<SVGGElement>('[data-actor]')).map(el => ({
-    el,
-    bob: findElement<SVGGElement>(el, '.ham-bob'),
-    head: findElement<SVGGElement>(el, '.ham-head'),
-    front: findElement<SVGGElement>(el, '.ham-foot-front'),
-    back: findElement<SVGGElement>(el, '.ham-foot-back'),
-    paw: findElement<SVGElement>(el, '.ham-paw'),
-    cargo: findElement<SVGGElement>(el, '.ham-cargo'),
-    eyes: Array.from(el.querySelectorAll<SVGElement>('.ham-eye')),
-  }))
+  const groundShadows = part('drop-ground-shadows');
+  const surfaces = Array.from(svg.querySelectorAll<SVGGElement>('[data-pile-rock]'), rock => {
+    const x = Number(rock.dataset.surfaceX), y = Number(rock.dataset.surfaceY);
+    const shade = create('path', {
+      d: x < 700 ? 'M-29-45-10-48 3-40-15-34Z' : 'M2-49 14-51 32-39 12-36Z',
+      transform: rock.firstElementChild!.getAttribute('transform')!, fill: '#655339', 'fill-opacity': .24, opacity: 0,
+    }, rock);
+    return { x, y, rock, shade, ink: 0, lastInk: 0, shift: 0, lastShift: 0 };
+  }).sort((a, b) => a.y - b.y);
+  const actors = Array.from(svg.querySelectorAll<SVGGElement>('[data-actor]'), (el, i) => {
+    const shape = findElement<SVGGElement>(el, '.hamster-shape');
+    const shadow = create('use', { class: 'ham-shadow', href: '#' + ids.get('hp429-worker-shade'),
+      transform: i === 1 ? 'scale(-1 1)' : 'scale(1)' }, el);
+    el.insertBefore(shadow, shape);
+    const feet = [-32, 29].map(x => {
+      const contact = create('ellipse', { class: 'foot-contact', cx: x, cy: 7, rx: 18, ry: 2.2, fill: '#65533a', opacity: .26 }, el);
+      el.insertBefore(contact, shape);
+      return contact;
+    });
+    return {
+      el, feet,
+      bob: findElement<SVGGElement>(el, '.ham-bob'),
+      head: findElement<SVGGElement>(el, '.ham-head'),
+      front: findElement<SVGGElement>(el, '.ham-foot-front'),
+      back: findElement<SVGGElement>(el, '.ham-foot-back'),
+      paw: findElement<SVGElement>(el, '.ham-paw'),
+      cargo: findElement<SVGGElement>(el, '.ham-cargo'),
+      eyes: Array.from(el.querySelectorAll<SVGElement>('.ham-eye')),
+    };
+  });
   const pushers = actors.slice(0, 2).map(actor => {
     part('push-workers').appendChild(actor.el)
     actor.cargo.setAttribute('display', 'none')
@@ -798,21 +812,56 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
   })
   const porters = actors.slice(2).map(actor => ({
     ...actor,
+    visible: false,
     topBox: create('use', { href: parcelRef, transform: 'translate(49 -78) scale(.82)' }, actor.cargo),
   }))
-  const rocks = Array.from(svg.querySelectorAll<SVGElement>('[data-pile-rock]'));
-  const fallback = [[686,113],[744,131],[458,379],[879,377],[594,237]];
-  const surfaces = rocks.length ? rocks.map((el,i) => ({
-    x: Number(el.getAttribute('data-surface-x')) || fallback[i % fallback.length][0],
-    y: Number(el.getAttribute('data-surface-y')) || fallback[i % fallback.length][1], el
-  })) : fallback.map(([x,y])=>({x,y,el:null}));
-  const drops = Array.from({length:12}, (_,i) => {
-    const el = create('g', {transform:'translate(0 -500)'}, sky);
-    create('use', {href:parcelRef}, el);
-    if (i % 5 === 2) el.setAttribute('style','--parcel-top:#c4c9a8;--parcel-front:#a4af91;--parcel-side:#7c8b70;--parcel-tape:#deddbb');
+  function stepFeet(actor: typeof actors[number], frontX: number, frontLift: number, backX: number, backLift: number) {
+    set(actor.front, `translate(${frontX.toFixed(2)} ${(-frontLift).toFixed(2)})`);
+    set(actor.back, `translate(${backX.toFixed(2)} ${(-backLift).toFixed(2)})`);
+    actor.feet[0].setAttribute('cx', (backX - 32).toFixed(2));
+    actor.feet[1].setAttribute('cx', (frontX + 29).toFixed(2));
+    actor.feet[0].setAttribute('opacity', (.26 - backLift * .04).toFixed(2));
+    actor.feet[1].setAttribute('opacity', (.26 - frontLift * .04).toFixed(2));
+  }
+  const slopes = [surfaces.filter(edge => edge.x < 700), surfaces.filter(edge => edge.x >= 700)];
+  const dropInterval = .72, dropCount = 12, dropCycle = dropCount * dropInterval;
+  const { x: viewLeft, width: viewWidth } = svg.viewBox.baseVal;
+  const viewRight = viewLeft + viewWidth, closeZoom = 3.2;
+  const closeTx = viewLeft + viewWidth / 2 - 1100 * closeZoom, closeTy = 420 - 566 * closeZoom;
+  // Clear both camera framings, including the rotating carton and its painted shadow.
+  const exitMargin = 65;
+  const exitLeft = Math.min(viewLeft, (viewLeft - closeTx) / closeZoom) - exitMargin;
+  const exitRight = Math.max(viewRight, (viewRight - closeTx) / closeZoom) + exitMargin;
+  const outline = [[-29,-24], [14,-30], [32,-18], [32,23], [-12,30], [-29,16]];
+  const deliverySlots = [0, 1, 3, 4, 5, 6, 8, 9, 10, 11];
+  const drops = deliverySlots.map(i => {
+    const el = create('g', {}, sky);
+    create('use', {href:parcelRef, transform:'translate(0 21)'}, el);
     const dust = create('g', {transform:'scale(0)'}, impactDust);
     create('path',{d:'M-16 0Q-22-12-13-15-7-20 0-11 4-22 13-18 23-15 19-6 29-9 31-1 28 4H-20Z'},dust);
-    return {el,dust};
+    const slope = slopes[i % 2], side = i % 2 === 0 ? -1 : 1;
+    const downhill = slope.slice(Math.floor(i / 2) % slope.length);
+    const target = downhill[0];
+    const size = .67 + i % 3 * .09;
+    const ground = shadowStamp(create('use', { href: '#' + ids.get('hp429-drop-shade') }, groundShadows));
+    const vx = side * (14 + i % 4 * 6);
+    const spin = side * (12 + i % 3 * 7), hitAngle = (i % 3 - 1) * 8;
+    const angle = hitAngle * Math.PI / 180;
+    // Aim the uphill corner at the exposed edge of a carton in the illustration.
+    const [cx, cy] = side < 0 ? outline[3] : outline[5];
+    const hitX = target.x - size * (cx * Math.cos(angle) - cy * Math.sin(angle));
+    const hitY = target.y - size * (cx * Math.sin(angle) + cy * Math.cos(angle));
+    const fallTime = Math.sqrt(2 * (hitY + 150) / parcelGravity);
+    const profile = [...downhill, { x: side < 0 ? 305 : 1040, y: 598 }];
+    const terrain = profile.slice(1).map((to, j) => ({ from: profile[j], to }));
+    const motion = traceParcel({
+      corners: outline.map(([x,y]) => [x * size, y * size]),
+      start: { x: hitX - vx * fallTime, y: -150, angle: hitAngle - spin * fallTime },
+      velocity: { x: vx, y: 0 }, spin,
+      surfaces: terrain, friction: .32, floor: 598, floorFriction: .12,
+      duration: dropCycle, collected: ({ x }) => x < exitLeft || x > exitRight,
+    });
+    return {el, dust, target, downhill, size, motion, slot: i, ground};
   });
   const beads = Array.from({length:5}, () => create('path', {
     d:'M0-5C-2-1-5 3-4 6Q-3 10 1 9Q6 8 4 4Z',transform:'scale(0)'
@@ -829,7 +878,7 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
     const firstTrip = Math.abs(exit - start);
     if (distance < firstTrip) return start + facing * distance;
     // Both the box AND its worker have left the crop before this reset.
-    // The next trip begins entirely behind the foreground mountain parcels.
+    // The next trip starts behind the body of the pile.
     return hiddenStart + facing * mod(distance - firstTrip,Math.abs(exit - hiddenStart));
   }
   function pushPose(a: typeof pushers[number], time: number, x: number, y: number, scale: number, facing: number, phaseOffset: number) {
@@ -841,8 +890,7 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
     set(a.bob,'translate(0 ' + bob.toFixed(3) + ') rotate(' + lean.toFixed(3) + ' -22 -8)');
     set(a.head,'rotate(' + (-3 - effort * 2 + Math.sin(time * 28) * .6 * effort).toFixed(3) + ' 16 -77)');
     const foot = Math.sin(time * 17 + phaseOffset) * (3 + effort * 6);
-    set(a.front,'translate(' + foot.toFixed(3) + ' ' + (-Math.max(0,Math.cos(time * 17)) * 1.7).toFixed(3) + ')');
-    set(a.back,'translate(' + (-foot * .9).toFixed(3) + ' 0)');
+    stepFeet(a, foot, Math.max(0,Math.cos(time * 17)) * 1.7, -foot * .9, 0);
     const angle = -lean * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
     a.arms.forEach((arm,j) => {
       const targetX = j ? 80 : 83, targetY = j ? -45 : -66;
@@ -857,72 +905,81 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
     a.mouth.setAttribute('ry',(1.7 + effort * 1.3).toFixed(2));
     return {effort,x:actorX};
   }
+  let previousReveal = -1;
   function render(t: number) {
     // Work moves forward during the close-up; the camera reveals the whole hill once.
-    const reveal = ease((t - 4.2) / 5.0), zoom = lerp(3.2,1,reveal);
-    const tx = lerp(600 - 3.2 * 1020,0,reveal), ty = lerp(420 - 3.2 * 585,0,reveal);
-    set(camera,'translate('+tx.toFixed(3)+' '+ty.toFixed(3)+') scale('+zoom.toFixed(5)+')');
+    const reveal = ease((t - 4.2) / 5.0), zoom = lerp(closeZoom,1,reveal);
+    const tx = lerp(closeTx,0,reveal), ty = lerp(closeTy,0,reveal);
+    if (reveal !== previousReveal) {
+      set(camera,'translate('+tx.toFixed(3)+' '+ty.toFixed(3)+') scale('+zoom.toFixed(5)+')');
+      previousReveal = reveal;
+    }
     const distance = pushDistance(t);
-    const hero = pushPose(pushers[0],t,outboundX(distance,974,780,1280,1),628,.62,1,0);
-    const left = pushPose(pushers[1],t,outboundX(distance,299,490,-100,-1),628,.57,-1,1.2);
-    set(heroBox,'translate('+(hero.x+86).toFixed(3)+' 620) scale(1.32)');
-    set(leftBox,'translate('+(left.x-79).toFixed(3)+' 623) scale(1.1)');
-    heroShadow.setAttribute('cx',(hero.x+86).toFixed(3));
-    leftShadow.setAttribute('cx',(left.x-79).toFixed(3));
+    const hero = pushPose(pushers[0],t,outboundX(distance,1060,675,1280,1),608,.62,1,0);
+    const left = pushPose(pushers[1],t,outboundX(distance,279,665,-100,-1),608,.57,-1,1.2);
+    set(heroBox,'translate('+(hero.x+86).toFixed(3)+' 601) scale(1.32)');
+    set(leftBox,'translate('+(left.x-79).toFixed(3)+' 603) scale(1.1)');
     // Porters enter and leave beyond the crop; recycled instances never jump in view.
-    for (const porter of porters) set(porter.el, 'translate(-400 660)')
     const lastPorter = Math.floor((t + 1.8) / 5.5);
-    for (let n = Math.max(0,lastPorter-3); n <= lastPorter; n++) {
+    for (const [i, a] of porters.entries()) {
+      const n = lastPorter - mod(lastPorter - i, porters.length);
       const age = t - (n * 5.5 - 1.8), x = -150 + age * 104;
-      if (age < 0 || x < -150 || x > 1320) continue;
-      const a = porters[mod(n, porters.length)], gait = t * 17 + n * 1.7;
+      if (n < 0 || x > 1320) {
+        if (a.visible) set(a.el, 'translate(-400 660)');
+        a.visible = false;
+        continue;
+      }
+      a.visible = true;
+      const gait = t * 17 + n * 1.7;
       set(a.el,'translate('+x.toFixed(3)+' 658) scale(.5)');
       set(a.bob,'translate(0 '+(-Math.abs(Math.sin(gait))*3).toFixed(3)+') rotate(4 0 -25)');
       set(a.head,'rotate('+(-4+Math.sin(gait*.5)*1.5).toFixed(3)+' 16 -77)');
-      set(a.front,'translate('+(Math.sin(gait)*11).toFixed(3)+' '+(-Math.max(0,Math.cos(gait))*4).toFixed(3)+')');
-      set(a.back,'translate('+(-Math.sin(gait)*10).toFixed(3)+' '+(-Math.max(0,-Math.cos(gait))*4).toFixed(3)+')');
+      stepFeet(a, Math.sin(gait)*11, Math.max(0,Math.cos(gait))*4, -Math.sin(gait)*10, Math.max(0,-Math.cos(gait))*4);
       set(a.cargo,'rotate('+(Math.sin(gait*.5)*2).toFixed(3)+' 50 -45)');
       set(a.topBox,'translate(49 -78) rotate('+(Math.sin(gait*.5+1)*2.5).toFixed(3)+') scale(.82)');
     }
-    // Deliveries fall from an unseen source. The pile occludes their far-side roll.
-    for (const rock of rocks) set(rock,'translate(0 0)');
-    for (const drop of drops) { set(drop.el,'translate(0 -500)'); set(drop.dust,'scale(0)'); }
-    const lastDrop = Math.floor(t / .72);
-    for (let n = lastDrop - 6; n <= lastDrop; n++) {
-      const age = t - n * .72, drop = drops[mod(n,12)], target = surfaces[mod(n,surfaces.length)];
-      const size = .67 + mod(n,3) * .09;
-      const duration = 1.35 + (target.y / 650) * .5 + mod(n,2) * .08;
-      const startX = target.x + [-78,66,-45,93,30][mod(n,5)];
-      let x, y, angle;
-      if (age < duration) {
-        const u = clamp(age / duration);
-        x = lerp(startX,target.x,u);
-        y = -180 + (target.y - size * 9 + 180) * (.16*u + .84*u*u);
-        angle = lerp(-50 + mod(n,4)*29,8 - mod(n,3)*9,u);
-      } else {
-        const landed = age - duration;
-        if (landed > .92) continue;
-        const inward = Math.sign(700-target.x) || 1;
-        x = target.x + inward * 25 * ease((landed-.2)/.62);
-        y = target.y - size*9 - Math.sin(clamp(landed/.28)*Math.PI)*13 + 100*ease((landed-.2)/.62);
-        angle = 8 - mod(n,3)*9 + inward*34*ease(landed/.7);
-        const jolt = Math.sin(landed*29)*Math.exp(-landed*8);
-        if (target.el) set(target.el,'translate(0 '+(jolt*2.5).toFixed(3)+')');
-        const puff = Math.sin(clamp(landed/.48)*Math.PI);
-        set(drop.dust,'translate('+target.x.toFixed(2)+' '+(target.y-2-landed*13).toFixed(2)+') scale('+(puff*.45).toFixed(3)+')');
+    for (const surface of surfaces) { surface.shift = 0; surface.ink = 0; }
+    drops.forEach(({ el, dust, target, downhill, size, motion, slot, ground }) => {
+      const age = mod(t - slot * dropInterval, dropCycle);
+      const pose = motion.at(age);
+      set(el, `translate(${pose.x.toFixed(3)} ${pose.y.toFixed(3)}) rotate(${pose.angle.toFixed(3)}) scale(${size})`);
+      const bottom = pose.y + 30 * size, lift = Math.max(0, 598 - bottom);
+      ground(pose.x + lift * .3, 598, size, 1 - lift / 110);
+      for (const ledge of downhill) {
+        const gap = ledge.y - bottom;
+        const proximity = clamp(1 - Math.abs(pose.x - ledge.x) / 54);
+        const ink = proximity * clamp(1 - Math.max(0, gap) / 86) * clamp(1 + (gap + 6) / 22);
+        ledge.ink = Math.max(ledge.ink, Math.round(ink * 32));
       }
-      set(drop.el,'translate('+x.toFixed(3)+' '+y.toFixed(3)+') rotate('+angle.toFixed(3)+') scale('+size+')');
+      const hit = motion.impact;
+      const landed = hit ? age - hit.time : -1;
+      if (hit && landed >= 0 && landed < .48) {
+        const jolt = Math.sin(landed * 29) * Math.exp(-landed * 8);
+        target.shift = jolt * 2.5;
+        const puff = Math.sin(landed / .48 * Math.PI) * .45;
+        set(dust, `translate(${hit.x} ${hit.y - landed * 13}) scale(${puff})`);
+      } else set(dust, 'scale(0)');
+    });
+    for (const surface of surfaces) {
+      if (surface.shift !== surface.lastShift) {
+        set(surface.rock, `translate(0 ${surface.shift.toFixed(3)})`);
+        surface.lastShift = surface.shift;
+      }
+      if (surface.ink !== surface.lastInk) {
+        surface.shade.setAttribute('opacity', String(surface.ink / 32));
+        surface.lastInk = surface.ink;
+      }
     }
     beads.forEach((bead,i) => {
       const progress = mod(t * .86 + i * .27,1), growing = Math.sin(progress*Math.PI), isLeft = i > 2;
       const x = isLeft ? left.x-11-progress*10 : hero.x+19-progress*10-i*3;
-      const y = (isLeft?570:566) + progress*37;
+      const y = (isLeft?550:546) + progress*37;
       set(bead,'translate('+x.toFixed(3)+' '+y.toFixed(3)+') rotate('+(isLeft?22:-20)+') scale('+(growing*(isLeft?.32:.38)).toFixed(3)+')');
     });
     skid.forEach((puff,i) => {
       const q = mod(t*1.35+i*.23,1), size = Math.sin(q*Math.PI), isLeft = i>1;
       puff.setAttribute('cx',((isLeft?left.x+22:hero.x-21)+(isLeft?1:-1)*q*13).toFixed(2));
-      puff.setAttribute('cy',(632-q*3).toFixed(2));
+      puff.setAttribute('cy',(612-q*3).toFixed(2));
       puff.setAttribute('rx',(size*4.2).toFixed(2)); puff.setAttribute('ry',(size*2.0).toFixed(2));
     });
     scene.dataset.phase = t < 4.2 ? 'close-up' : t < 9.2 ? 'reveal' : 'wide';
@@ -962,9 +1019,12 @@ function mountHamster429(scene: HTMLElement, unique: string, reducedMotion: bool
 
   document.addEventListener('visibilitychange', sync)
   const observer = typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(([entry]) => {
-        offscreen = !entry.isIntersecting
-        sync()
+    ? new IntersectionObserver(entries => {
+        const nextOffscreen = !entries[entries.length - 1].isIntersecting
+        if (offscreen !== nextOffscreen) {
+          offscreen = nextOffscreen
+          sync()
+        }
       })
     : undefined
   observer?.observe(scene)

@@ -2,29 +2,37 @@
 <figure ref="root" class="paper-503-shell unavailable-scene" :class="`is-${theme}`">
       <div class="unavailable-scene__window"><svg class="unavailable-scene__art" data-scene viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" :aria-labelledby="`${uid}-title ${uid}-desc`">
   <title :id="`${uid}-title`">传送带、包裹山与熟睡的考拉</title>
-  <desc :id="`${uid}-desc`">包裹沿传送带移动，落到积压的包裹山上。镜头拉远后，值班的考拉正窝在椅子里熟睡，任由包裹不断堆积。</desc>
+  <desc :id="`${uid}-desc`">包裹从高处的传送带末端探出，撞到箱堆边缘，一棱接一棱地翻下台阶，落地减速后滚出画面。镜头拉远，值班的考拉正窝在椅子里熟睡。</desc>
   <defs>
     <linearGradient :id="`${uid}-wall`" x2=".25" y2="1"><stop stop-color="var(--scene-wall-top)"/><stop offset="1" stop-color="var(--scene-wall)"/></linearGradient>
     <linearGradient :id="`${uid}-window`" x2=".4" y2="1"><stop stop-color="#eee5c9"/><stop offset="1" stop-color="#d7dcc2"/></linearGradient>
-    <filter :id="`${uid}-shadow`" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="1.2" dy="4.5" stdDeviation="2.4" flood-color="#4b4031" flood-opacity=".15"/></filter>
-    <filter :id="`${uid}-soft`" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx=".8" dy="2.5" stdDeviation="1.2" flood-color="#4b4031" flood-opacity=".13"/></filter>
+    <linearGradient :id="`${uid}-turn-color`" x1="0" y1="0" x2=".32" y2="1"><stop offset=".07" stop-color="#91a08a"/><stop offset=".5" stop-color="#819480"/><stop offset="1" stop-color="#566d60"/></linearGradient>
     <pattern :id="`${uid}-grain`" width="47" height="43" patternUnits="userSpaceOnUse"><path d="m4 8 1-.4m24 12 .7-.3m11 13 1-.2m-24 5 .6-.3" stroke="#665236" stroke-opacity=".12" stroke-width=".75"/><path d="m13 13 2-.6m19-7 1.2-.4m-10 24 1.8-.5" stroke="#fff9e5" stroke-opacity=".35" stroke-width=".9"/></pattern>
     <clipPath :id="`${uid}-frame`"><path d="M38 80Q38 40 80 36L1111 22Q1155 22 1162 71L1183 631Q1185 670 1139 682L87 704Q35 702 34 657Z"/></clipPath>
-    <clipPath :id="`${uid}-belt-clip`"><path d="M-400 344H459a24 24 0 0 1 0 48H-400Z"/></clipPath>
+    <clipPath :id="`${uid}-belt-clip`"><path d="M-1100 0-1080-16H20L0 0Z"/></clipPath>
+    <clipPath :id="`${uid}-lid-clip`"><path d="M-42-60-22-76H48L28-60Z"/></clipPath>
     <clipPath :id="`${uid}-window-clip`"><path d="M120 107 370 100 372 263 120 267Z"/></clipPath>
-    <g :id="`${uid}-box`">
-      <path d="M-42-60 28-60V0H-42Z" fill="var(--box-front,#c39260)"/>
-      <path d="m28-60 20-16v60L28 0Z" fill="var(--box-side,#a4754e)"/>
-      <path d="m-42-60 20-16h70L28-60Z" fill="var(--box-top,#dfb57e)"/>
+    <g :id="`${uid}-face`">
+      <path d="M-42-60H28V0H-42Z" fill="var(--box-front,#c39260)"/>
       <path d="M-12-60H2V0H-12Z" fill="#e6cca2"/>
-      <path d="m-12-60 20-16h14L2-60Z" fill="#f0d9b2"/>
-      <path d="m-40-58 66 0m4 1 16-13" stroke="#edca94" stroke-width="1.2" fill="none"/>
-      <path d="m-41-1 67 0m21-15-17 14" stroke="#795c42" stroke-width="1.2" stroke-opacity=".38" fill="none"/>
+      <path d="M-40-58h66" stroke="#edca94" stroke-width="1.2"/>
+      <path d="M-41-1h67" stroke="#795c42" stroke-width="1.2" stroke-opacity=".38"/>
       <path d="M9-41H24V-22H9Z" fill="#f0e5cb"/>
       <path d="M12-36h8m-8 3h5m-5 5h1m2 0h1m2 0h2" stroke="#938574" stroke-width="1.3" fill="none"/>
-      <path d="m-34-17 0-10m-3 3 3-3 3 3m6 7v-10m-3 3 3-3 3 3" stroke="#816145" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".75"/>
-      <path d="m-30-49 6-2m-12 40 7-1m67-43 3-2" stroke="#f3d4a3" stroke-width="1.1" stroke-opacity=".5"/>
+      <path d="m-34-17 0-10m-3 3 3-3 3 3m6 7v-10m-3 3 3-3 3 3" stroke="#816145" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="m-30-49 6-2m-12 40 7-1" stroke="#f3d4a3" stroke-width="1.1" stroke-opacity=".5"/>
     </g>
+    <g :id="`${uid}-box`">
+      <path d="m28-60 20-16v60L28 0Z" fill="var(--box-side,#a4754e)"/>
+      <path d="m-42-60 20-16h70L28-60Z" fill="var(--box-top,#dfb57e)"/>
+      <path d="m-12-60 20-16h14L2-60Z" fill="#f0d9b2"/>
+      <use :href="`#${uid}-face`"/>
+    </g>
+    <g :id="`${uid}-footprint`">
+      <path d="M-42 0-22-16H48L78-6 58 10H-12Z" fill="#655641" opacity=".21"/>
+      <path d="M-42 0-22-16H48L28 0Z" fill="#564934" stroke="#564934" stroke-width="1.4" opacity=".32"/>
+    </g>
+    <path :id="`${uid}-moving-shade`" d="M-35 0-15-16H55L84-7 64 9H-5Z" fill="#64533a" fill-opacity=".23"/>
     <g :id="`${uid}-leaf`"><path d="M0 0C-18-5-27-22-18-40 0-33 8-15 0 0Z" fill="currentColor"/><path d="M0 0-15-32" stroke="#d2d6b7" stroke-width="1" stroke-opacity=".55"/></g>
   </defs>
   <path d="M47 92Q46 49 88 47L1120 33Q1167 35 1175 84L1194 642Q1196 686 1146 694L94 715Q44 713 44 665Z" fill="var(--scene-frame-shadow)"/>
@@ -36,6 +44,8 @@
       <path d="M-1400 530 2400 475V1400H-1400Z" fill="var(--scene-floor)"/>
       <path d="M-1400 544 2400 489" stroke="var(--scene-floor-edge)" stroke-width="5"/>
       <path d="M-100 603 1270 576M230 528-65 790m460-266-49 255m239-258 148 260m159-269 331 266" stroke="var(--scene-floor-line)" stroke-width="1.6" stroke-opacity=".52" fill="none"/>
+      <g fill="#cbb98f"><path d="m309 630 14-6 10 3-15 7Z"/><path d="m349 595 8-2 5 2-7 3Z"/><path d="m900 656 15-3 12 3-14 4Z"/></g>
+      <path d="m288 634 30-3m580 31 25-2m143-25 16 1" stroke="#b5a886" stroke-width="1.3"/>
       <path d="m46 34 1098-17 10 54L42 92Z" fill="var(--scene-timber)"/>
       <path d="m50 36 1094-17 4 14L46 53Z" fill="#c3aa85"/>
       <path d="m1034 64 31-1 17 453-29 5Z" fill="var(--scene-timber)"/>
@@ -63,7 +73,8 @@
       <path d="m96 293 305-10-2 8-303 11Z" fill="#a8906d"/>
       <path d="M134 282 391 289 501 525 241 533Z" fill="#f9edc6" fill-opacity=".2"/>
       <!-- Clock and an untouched work sheet. No explanatory text in the art. -->
-      <g transform="translate(676 156) rotate(-3)" :filter="`url(#${uid}-soft)`">
+      <g transform="translate(676 156) rotate(-3)">
+        <path d="M-47-6-32-39 2-46 35-32 49 0 39 33 10 50-25 43-46 18Z" fill="#4b4031" fill-opacity=".13"/>
         <path d="M-48-9-33-42 1-49 34-35 48-3 38 30 9 47-26 40-47 15Z" fill="#b19b78"/>
         <path d="M-40-8-28-35 0-41 28-29 40-2 32 25 7 39-22 33-39 12Z" fill="#eee1be"/>
         <path d="M0-31v6m29 25h-6M0 30v-6m-29-24h6" stroke="#a29476" stroke-width="2"/>
@@ -77,50 +88,37 @@
         <path d="M-17-22h34m-34 13h29m-29 13h34m-34 13h24" stroke="#c2baa0" stroke-width="2.2"/>
         <path d="m-21-22 3 0m-3 13h3m-3 13h3m-3 13h3" stroke="#9caa8b" stroke-width="3"/>
       </g>
-      <!-- Belt legs remain attached to the moving upper belt. -->
-      <path d="m53 589 392-1 22 18-430 1Z" fill="#6c7561" fill-opacity=".14"/>
-      <path d="M103 394h24l-14 198H89Zm278 0h23l23 199h-24Z" fill="#748776"/>
-      <path d="M103 394h8L99 592H89Zm278 0h8l23 199h-9Z" fill="#9ba88c"/>
-      <path d="M116 473h281v15H115Z" fill="#a2ad91"/>
-      <path d="m120 408 276 170m-5-170L112 577" stroke="#8e9d83" stroke-width="7"/>
-      <path d="M82 589h39v8H82Zm315 0h39v8h-39Z" fill="#586b61"/>
-      <!-- Belt top and ribs share the parcel velocity. -->
-      <path d="M-450 343H459a25 25 0 0 1 0 50H-450Z" fill="#485e59"/>
-      <g :clip-path="`url(#${uid}-belt-clip)`" stroke="#829383" stroke-width="2.2"><g data-part="belt-ribs"><path d="M-480 345v6"/><path d="M-456 345v6"/><path d="M-432 345v6"/><path d="M-408 345v6"/><path d="M-384 345v6"/><path d="M-360 345v6"/><path d="M-336 345v6"/><path d="M-312 345v6"/><path d="M-288 345v6"/><path d="M-264 345v6"/><path d="M-240 345v6"/><path d="M-216 345v6"/><path d="M-192 345v6"/><path d="M-168 345v6"/><path d="M-144 345v6"/><path d="M-120 345v6"/><path d="M-96 345v6"/><path d="M-72 345v6"/><path d="M-48 345v6"/><path d="M-24 345v6"/><path d="M0 345v6"/><path d="M24 345v6"/><path d="M48 345v6"/><path d="M72 345v6"/><path d="M96 345v6"/><path d="M120 345v6"/><path d="M144 345v6"/><path d="M168 345v6"/><path d="M192 345v6"/><path d="M216 345v6"/><path d="M240 345v6"/><path d="M264 345v6"/><path d="M288 345v6"/><path d="M312 345v6"/><path d="M336 345v6"/><path d="M360 345v6"/><path d="M384 345v6"/><path d="M408 345v6"/><path d="M432 345v6"/><path d="M456 345v6"/><path d="M480 345v6"/></g><g data-part="belt-bottom-ribs"><path d="M-480 385v6"/><path d="M-456 385v6"/><path d="M-432 385v6"/><path d="M-408 385v6"/><path d="M-384 385v6"/><path d="M-360 385v6"/><path d="M-336 385v6"/><path d="M-312 385v6"/><path d="M-288 385v6"/><path d="M-264 385v6"/><path d="M-240 385v6"/><path d="M-216 385v6"/><path d="M-192 385v6"/><path d="M-168 385v6"/><path d="M-144 385v6"/><path d="M-120 385v6"/><path d="M-96 385v6"/><path d="M-72 385v6"/><path d="M-48 385v6"/><path d="M-24 385v6"/><path d="M0 385v6"/><path d="M24 385v6"/><path d="M48 385v6"/><path d="M72 385v6"/><path d="M96 385v6"/><path d="M120 385v6"/><path d="M144 385v6"/><path d="M168 385v6"/><path d="M192 385v6"/><path d="M216 385v6"/><path d="M240 385v6"/><path d="M264 385v6"/><path d="M288 385v6"/><path d="M312 385v6"/><path d="M336 385v6"/><path d="M360 385v6"/><path d="M384 385v6"/><path d="M408 385v6"/><path d="M432 385v6"/><path d="M456 385v6"/><path d="M480 385v6"/><path d="M504 385v6"/><path d="M528 385v6"/></g></g>
-      <path d="M-450 397H463l19-12 2 24-24 17H-450Z" fill="#879a83"/>
-      <path d="M-450 397H463l19-12-8 15-15 9H-450Z" fill="#b3bea0"/>
-      <path d="M-450 423H458" stroke="#5a7366" stroke-width="3"/>
-      <g fill="#c6cbb0"><circle cx="78" cy="411" r="3"/><circle cx="247" cy="411" r="3"/><circle cx="427" cy="411" r="3"/></g>
-      <g transform="translate(456 368)">
-        <circle r="21" fill="#b3baa0"/><circle r="14" fill="#7d8d7a"/>
-        <g data-part="roller"><path d="M-10 0H10M0-10V10" stroke="#cbd0b3" stroke-width="3"/><circle r="4" fill="#556e60"/></g>
+      <g data-part="conveyor">
+        <path d="m70 589 484-3 22 17-508 6Z" fill="#6c7561" opacity=".15"/>
+        <path d="M99 264h22l-11 329H87Zm410 0h22l24 329h-22Z" fill="#748776"/>
+        <path d="M99 264h7L96 593h-9Zm410 0h7l24 329h-8Z" fill="#9ba88c"/>
+        <path d="m105 280 429 298m-15-298L103 577" stroke="#8e9d83" stroke-width="7" fill="none"/>
+        <path d="M100 448h437v12H100ZM81 589h37v8H81Zm444 0h37v8h-37Z" fill="#7f927d"/>
+        <g :transform="`translate(${beltLip} ${beltY})`">
+          <path d="M-1100 37H-3l20-16v15L-3 52h-1097Z" fill="#8fa28b"/>
+          <path d="M-1100 0l20-16H20a20 20 0 0 1 12.5 35.6l-20 16A20 20 0 0 1 0 40H-1100Z" fill="#758b79"/>
+          <path d="M-1100 0-1080-16H20L0 0Z" fill="#91a08a"/>
+          <path data-part="belt-wrap" d="M0 0l20-16a20 20 0 0 1 12.5 35.6l-20 16A20 20 0 0 0 0 0Z" :fill="`url(#${uid}-turn-color)`"/>
+          <g fill="none" stroke="#bdc4a8" stroke-width="1.8">
+            <path v-for="i in 3" :key="i" data-turn-rib="" d="M0 0l20-16"/>
+          </g>
+          <path d="M-1100 0H0a20 20 0 0 1 0 40h-1100Z" fill="#4c625a"/>
+          <g :clip-path="`url(#${uid}-belt-clip)`">
+            <path data-part="belt-ribs" :d="beltRibs" fill="none" stroke="#bdc4a8" stroke-width="1.8"/>
+            <g data-part="belt-shadows"><use v-for="i in 5" :key="i" :href="`#${uid}-moving-shade`"/></g>
+          </g>
+          <path data-part="belt-bottom-ribs" d="M-1100 34H0" fill="none" stroke-dasharray="2 22" stroke="#879985" stroke-width="2"/>
+          <g transform="translate(0 20)">
+            <circle r="17" fill="#b3baa0"/><circle r="12" fill="#7d8d7a"/>
+            <g data-part="roller"><path d="M-9 0H9M0-9V9" stroke="#cbd0b3" stroke-width="3"/><circle r="3.4" fill="#556e60"/></g>
+          </g>
+        </g>
       </g>
-      <path d="m27 360 14 50H12L0 360Z" fill="#8b9a82"/>
-      <!-- Rear cartons give the moving parcels a real contact surface. -->
-      <g :filter="`url(#${uid}-soft)`" data-part="pile-back">
-        <use :href="`#${uid}-box`" transform="translate(506 585) rotate(-9) scale(1.1)" style="--box-front:#b48d63;--box-side:#97754f;--box-top:#d3b07e"/>
-        <use :href="`#${uid}-box`" transform="translate(680 551) rotate(13) scale(1.02)" style="--box-front:#bf9e71;--box-side:#a1835b;--box-top:#d9bf91"/>
-        <use :href="`#${uid}-box`" transform="translate(615 499) rotate(-7) scale(.99)" style="--box-front:#b68d5e;--box-side:#946e4d;--box-top:#d9b17a"/>
-        <use :href="`#${uid}-box`" transform="translate(750 582) rotate(18) scale(.96)" style="--box-front:#c4ae7e;--box-side:#9d8b64;--box-top:#e0cc9f"/>
-        <path d="m563 448 38-7 28 20-50 10Z" fill="#dfba80"/>
-      </g>
-      <!-- Actors enter from outside the frame and leave behind opaque cartons. -->
-      <g data-part="parcels" :filter="`url(#${uid}-soft)`"><g data-parcel="0" transform="translate(-1200 900)"><use :href="`#${uid}-box`"/></g><g data-parcel="1" transform="translate(-1200 900)"><use :href="`#${uid}-box`"/></g><g data-parcel="2" transform="translate(-1200 900)"><use :href="`#${uid}-box`"/></g><g data-parcel="3" transform="translate(-1200 900)"><use :href="`#${uid}-box`"/></g><g data-parcel="4" transform="translate(-1200 900)"><use :href="`#${uid}-box`"/></g></g>
-      <!-- A foreground mountain conceals each reset, without fading any carton. -->
-      <path d="m393 650 66-113 69-48 36-34 67-7 51 53 78 33 111 86 20 52Z" fill="#ac8b61"/>
-      <g :filter="`url(#${uid}-soft)`">
-        <use :href="`#${uid}-box`" transform="translate(474 589) rotate(-15) scale(1.02)" style="--box-front:#b9a272;--box-side:#96875d;--box-top:#d3c195"/>
-        <use :href="`#${uid}-box`" transform="translate(553 560) rotate(-8) scale(1.13)" style="--box-front:#cfac76;--box-side:#aa8456;--box-top:#e3c393"/>
-        <g data-part="impact-carton"><use :href="`#${uid}-box`" transform="translate(594 511) rotate(5) scale(.91)" style="--box-front:#cba06a;--box-side:#a87f53;--box-top:#e8c58f"/></g>
-        <use :href="`#${uid}-box`" transform="translate(665 573) rotate(9) scale(1.13)" style="--box-front:#c29b69;--box-side:#9c7a51;--box-top:#ddbd88"/>
-        <use :href="`#${uid}-box`" transform="translate(732 598) rotate(16) scale(1.05)" style="--box-front:#b49a6a;--box-side:#938158;--box-top:#d0b887"/>
-      </g>
-      <g data-part="impact-dust" fill="#efe0b9"><path d="m0-2 4-2 3 3-4 3Z"/><path d="m-19 2 4-3 2 3-3 2Z"/><path d="m17 1 3-3 3 3-3 2Z"/></g>
       <!-- The work is waiting; its operator is very much asleep. -->
-      <g transform="translate(960 604)" :filter="`url(#${uid}-soft)`" data-part="koala-station"><!-- Paper-cut koala. Local ground: (0, 0). Suggested breath pivot: (8, -57).
-     The chair and feet stay planted; only the nested breathing group moves. -->
+      <g transform="translate(60 -48)">
+      <g transform="translate(960 604)" data-part="koala-station">
+        <path d="M-81 3-65 1-31 6 64 2 88 3 114 13 153 21Q169 23 177 31L155 39 123 39 82 31 50 22-6 15-60 10Z" fill="#65533f" fill-opacity=".17"/>
 <g data-part="koala-chair">
-  <ellipse cx="9" cy="4" rx="104" ry="10" fill="#5b513f" fill-opacity=".12"/>
   <!-- Splayed rear legs and the far side of the timber frame. -->
   <path d="m50-97 17-3 24 103-13 3Z" fill="#8e684b"/>
   <path d="m-46-91 15 1-38 95-13-2Z" fill="#997453"/>
@@ -230,8 +228,8 @@
   <path d="m-93-121 15 10 36-8-1 7-37 8-13-9Z" fill="#b2895e"/>
   <path d="m-83-114 6 4 3 51-4-1Z" fill="#cca070"/>
 </g>
-</g>
-      <g data-part="workstation" :filter="`url(#${uid}-soft)`">
+      </g>
+      <g data-part="workstation">
         <path d="m820 608 61-3 16 11-81 2Z" fill="#526454" fill-opacity=".17"/>
         <path d="M848 508h16l6 98h-24Z" fill="#728772"/>
         <path d="M845 604h29l9 7h-48Z" fill="#5c7363"/>
@@ -244,14 +242,6 @@
         <path d="m873 480 9-1 5 7-9 1Z" fill="#e0d1a7"/>
         <path d="M820 518h29" stroke="#b2c1a1" stroke-width="3"/>
       </g>
-      <!-- These nearest cartons occlude the station feet and the koala's feet. -->
-      <g data-part="pile-front" :filter="`url(#${uid}-soft)`">
-        <use :href="`#${uid}-box`" transform="translate(432 654) rotate(-12) scale(1.03)" style="--box-front:#c7a77b;--box-side:#a98c60;--box-top:#e2c795"/>
-        <use :href="`#${uid}-box`" transform="translate(521 648) rotate(1) scale(1.24)" style="--box-front:#c7a06e;--box-side:#a77e51;--box-top:#e2bd83"/>
-        <use :href="`#${uid}-box`" transform="translate(621 655) rotate(-8) scale(1.13)" style="--box-front:#b89a6c;--box-side:#9a7a50;--box-top:#d6b889"/>
-        <use :href="`#${uid}-box`" transform="translate(719 663) rotate(6) scale(1.12)" style="--box-front:#cfab76;--box-side:#ac8958;--box-top:#e8c68f"/>
-        <use :href="`#${uid}-box`" transform="translate(812 655) rotate(20) scale(.95)" style="--box-front:#b6a374;--box-side:#92835f;--box-top:#d5c396"/>
-      </g>
       <!-- A scanner hangs unused beside the chair. -->
       <path d="M1005 535q27 22 11 41t20 29" stroke="#6f7968" stroke-width="2.5" fill="none"/>
       <path d="m1006 525 15 5-6 12-11-4-5 11-7-3Z" fill="#657c70"/>
@@ -260,8 +250,9 @@
         <path data-sleep="0" d="M1022 325q12-6 5-14t3-14"/>
         <path data-sleep="1" d="M1042 316q11-6 4-14t3-14"/>
       </g>
+      </g>
       <!-- Eucalyptus cutouts balance the far edge of the scene. -->
-      <g transform="translate(1111 615)">
+      <g transform="translate(1142 593)">
         <ellipse cx="0" cy="1" rx="45" ry="8" fill="#5f725c" fill-opacity=".16"/>
         <path d="m-27-61 57-2-9 60-41 3Z" fill="#b68f6e"/>
         <path d="m-27-61 13 6 5 54-11 1Z" fill="#c8a481"/>
@@ -270,8 +261,27 @@
         <g color="#8d9f83"><use :href="`#${uid}-leaf`" transform="translate(-5 -158) rotate(-12)"/><use :href="`#${uid}-leaf`" transform="translate(-22 -145) rotate(-56) scale(.88)"/><use :href="`#${uid}-leaf`" transform="translate(16 -159) rotate(60) scale(.92)"/><use :href="`#${uid}-leaf`" transform="translate(-24 -180) rotate(-35) scale(.8)"/></g>
         <g color="#a6b393"><use :href="`#${uid}-leaf`" transform="translate(-1 -114) rotate(58) scale(.86)"/><use :href="`#${uid}-leaf`" transform="translate(-3 -133) rotate(-64) scale(.83)"/><use :href="`#${uid}-leaf`" transform="translate(23 -168) rotate(10) scale(.82)"/></g>
       </g>
-      <g fill="#cbb98f"><path d="m309 630 14-6 10 3-15 7Z"/><path d="m349 595 8-2 5 2-7 3Z"/><path d="m900 656 15-3 12 3-14 4Z"/></g>
-      <path d="m288 634 30-3m580 31 25-2m143-25 16 1" stroke="#b5a886" stroke-width="1.3"/>
+      <g data-part="ground-shadows"><use v-for="i in 5" :key="i" :href="`#${uid}-moving-shade`"/></g>
+      <g data-part="pile">
+        <use v-for="carton in baseRow" :key="carton.transform" :transform="carton.transform" :href="`#${uid}-footprint`"/>
+        <g v-for="carton in pile" :key="carton.transform" :transform="carton.transform" :style="carton.colors">
+          <path v-if="!carton.grounded" d="M-42 0-22-16H48l10 3L38 4H-30Z" fill="#604e37" fill-opacity=".2"/>
+          <g :data-part="carton.crest ? 'impact-carton' : undefined">
+            <use :href="`#${uid}-box`"/>
+            <g v-if="carton.ledge !== undefined" :clip-path="`url(#${uid}-lid-clip)`">
+              <use :data-tread-shade="carton.ledge" :href="`#${uid}-moving-shade`"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g data-part="parcels">
+        <g v-for="i in 5" :key="i" :data-parcel="i - 1" transform="translate(-1200 900)">
+          <path v-for="edge in 4" :key="edge" data-edge=""/>
+          <path data-tape="" fill="#efd7ad"/>
+          <use :href="`#${uid}-face`" transform="translate(7 30)"/>
+        </g>
+      </g>
+      <g data-part="impact-dust" fill="#efe0b9"><path d="m0-2 4-2 3 3-4 3Z"/><path d="m-19 2 4-3 2 3-3 2Z"/><path d="m17 1 3-3 3 3-3 2Z"/></g>
     </g>
     <path d="M0 0H1200V720H0Z" :fill="`url(#${uid}-grain)`" pointer-events="none"/>
   </g>
@@ -282,6 +292,49 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { traceParcel, type Corner, type ParcelPose, type ParcelSurface } from './parcel-motion'
+import { shadowStamp } from './parcel-shadow'
+
+const beltLip = 594, beltY = 230, beltSpeed = 195, floorY = 660
+const rollerRadius = 20, ribSpacing = 24
+const beltRibs = Array.from({length: 48}, (_, i) => `M${-ribSpacing * i} 0l20-16`).join('')
+const visibleArc = rollerRadius * (Math.PI - Math.atan2(16, 20))
+const boxFace: Corner[] = [[-35,-30], [35,-30], [35,30], [-35,30]]
+const depth: Corner = [20,-16]
+const palettes = [
+  ['#c39260','#a4754e','#dfb57e'], ['#bf9e71','#a1835b','#d9bf91'],
+  ['#b68d5e','#946e4d','#d9b17a'], ['#cfac76','#aa8456','#e3c393'],
+  ['#b9a272','#96875d','#d3c195'],
+]
+const tiers = [1, 3, 4, 6, 8].map((count, i) => ({
+  count, x: 745 + 78 * i, y: floorY - (5 - i) * 58,
+}))
+const lean = .07
+const treadWidth = 80
+const topAt = (tier: typeof tiers[number], x: number) => tier.y + Math.max(-18, (x - tier.x) * lean)
+const surfaces: ParcelSurface[] = [
+  { from: { x: -450, y: beltY }, to: { x: beltLip, y: beltY }, ledge: true, beltSpeed },
+  ...tiers.map(({x, y}) => ({ from: { x: x - treadWidth, y: y - treadWidth * lean }, to: { x, y }, ledge: true })),
+]
+const rows = tiers.map((tier, row) => {
+  let right = tier.x
+  return Array.from({length: tier.count}, (_, column) => {
+    const width = column ? [78, 72, 85, 77][(column + row) % 4] : treadWidth
+    const left = right - width, top = topAt(tier, right)
+    const grounded = row === tiers.length - 1
+    const bottom = grounded ? floorY + Math.max(-12, (right - tier.x) * .025) : topAt(tiers[row + 1], right)
+    const inset = column ? [4, 13, 8, 0, 7][(column + 2*row) % 5] : 0
+    const tilt = column ? [-.028, .045, -.018, .03][(row + column) % 4] : 0
+    const a = width / 70, b = (top - topAt(tier, left)) / 70 + tilt, d = (bottom - top) / 60
+    const transform = `matrix(${a} ${b} 0 ${d} ${right + inset - 28*a} ${top - .8*inset - 28*b + 60*d})`
+    const [front, side, lid] = palettes[(row * 3 + column * 2) % palettes.length]
+    right = left + 1
+    return { transform, grounded, crest: row === 0 && column === 0, ledge: column === 0 ? row : undefined,
+      colors: { '--box-front': front, '--box-side': side, '--box-top': lid } }
+  })
+})
+const baseRow = rows[rows.length - 1]
+const pile = [...rows].reverse().flat()
 
 const props = defineProps<{ theme: 'light' | 'dark'; motion: 'full' | 'reduced' | 'none'; paused: boolean }>()
 const root = ref<HTMLElement | null>(null)
@@ -292,65 +345,115 @@ function createUnavailableScene(root: HTMLElement, reducedMotion: boolean) {
   const svg = root.querySelector<SVGSVGElement>('[data-scene]')!;
   const part = (name: string) => svg.querySelector<SVGGraphicsElement>(`[data-part="${name}"]`)!;
   const camera = part('camera');
-  const parcels = [...svg.querySelectorAll('[data-parcel]')];
+  const groundShadows = part('ground-shadows').querySelectorAll('use');
+  const beltShadows = part('belt-shadows').querySelectorAll('use');
+  const treads = tiers.map((tier, i) => ({ ...tier, offset: 0, ink: 0,
+    stamp: shadowStamp(svg.querySelector<SVGUseElement>(`[data-tread-shade="${i}"]`)!),
+  }));
+  const parcels = Array.from(svg.querySelectorAll<SVGGElement>('[data-parcel]'), (box, i) => ({
+    box, edges: box.querySelectorAll<SVGPathElement>('[data-edge]'), tape: box.querySelector<SVGPathElement>('[data-tape]')!,
+    ground: shadowStamp(groundShadows[i]), belt: shadowStamp(beltShadows[i]), angle: NaN, last: undefined as ParcelPose | undefined,
+  }));
   const ribs = part('belt-ribs');
+  const turnRibs = svg.querySelectorAll<SVGPathElement>('[data-turn-rib]');
   const bottomRibs = part('belt-bottom-ribs');
   const roller = part('roller');
   const breath = part('koala-breath');
   const head = part('koala-head');
-  const bump = part('impact-carton');
+  const crest = part('impact-carton');
   const dust = part('impact-dust');
   const sleepLines = [...svg.querySelectorAll('[data-sleep]')];
   let time = 0, raf = 0, disposed = false, paused = false, offscreen = false;
   let last: number | null = null;
   const interval = 2.65, count = parcels.length, cycle = count * interval;
-  // The back-right bottom corner is 16 units above the front bottom edge.
-  // Put that back corner on the belt at y=343 so the whole carton sits on it.
-  const beltParcelY = 359;
+  const startX = -160, beltEnd = (beltLip - startX) / beltSpeed, beltCenterY = beltY - 30;
+  const waiting = { x: startX, y: beltCenterY, angle: 0 };
+  const fall = traceParcel({
+    corners: boxFace, start: { x: beltLip, y: beltCenterY, angle: 0 },
+    velocity: { x: beltSpeed, y: 0 }, spin: 0, surfaces, friction: .65,
+    floor: floorY, floorFriction: .88, floorDamping: 8, duration: cycle - beltEnd,
+  });
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
   const smooth = (x: number) => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
   const lerp = (a: number, b: number, t: number) => a + (b-a)*t;
-  function pose(age: number) {
-    if (age < 5) return { x: -160 + 126 * age, y: beltParcelY, angle: 0 };
-    if (age < 5.7) {
-      const u = (age - 5) / .7;
-      return { x: 470 + 88.2 * u, y: beltParcelY + (431 - beltParcelY) * u * u, angle: 27 * u * u };
-    }
-    if (age < 6.18) {
-      const u = (age - 5.7) / .48;
-      return { x: 558.2 + 30 * u, y: 431 + 4 * u - 18 * Math.sin(Math.PI * u), angle: 27 - 17 * Math.sin(Math.PI * .5 * u) };
-    }
-    const u = clamp((age - 6.18) / 1.05);
-    return { x: 588.2 + 62 * u, y: 435 + 205 * u * u, angle: 10 + 52 * u };
+  function turnBox(parcel: typeof parcels[number], angle: number) {
+    if (angle === parcel.angle) return;
+    parcel.angle = angle;
+    const radians = angle * Math.PI / 180, cos = Math.cos(radians), sin = Math.sin(radians);
+    // The depth axis stays parallel to the shaft of the belt as the front face turns.
+    const dx = depth[0] * cos + depth[1] * sin, dy = -depth[0] * sin + depth[1] * cos;
+    const strip = (a: Corner, b: Corner) => `M${a}L${b}l${dx} ${dy}L${a[0]+dx} ${a[1]+dy}Z`;
+    parcel.edges.forEach((edge, i) => {
+      const a = boxFace[i], b = boxFace[(i+1) % 4];
+      const nx = Math.sign(b[1] - a[1]), ny = Math.sign(a[0] - b[0]);
+      edge.setAttribute('d', nx * dx + ny * dy > 0 ? strip(a, b) : '');
+      const lit = Math.max(0, -(nx * sin + ny * cos));
+      edge.setAttribute('fill', `rgb(${164 + 59*lit} ${117 + 64*lit} ${78 + 48*lit})`);
+    });
+    const tapeY = dy < 0 ? -30 : 30;
+    parcel.tape.setAttribute('d', strip([-5, tapeY], [9, tapeY]));
   }
+  let previousCamera = '', previousRock = 0;
   function draw(t: number, still = false) {
     const reveal = still ? 1 : smooth((t - 3.95) / 2.45);
     const tracking = smooth(t / 3.85);
     const scale = lerp(2.12, 1, reveal);
-    const focusX = lerp(lerp(273, 510, tracking), 600, reveal);
-    const focusY = lerp(lerp(311, 383, tracking), 360, reveal);
-    camera.setAttribute('transform', `translate(${600 - focusX * scale} ${360 - focusY * scale}) scale(${scale})`);
+    const focusX = lerp(lerp(250, 718, tracking), 600, reveal);
+    const focusY = lerp(lerp(215, 350, tracking), 360, reveal);
+    const cameraPose = `translate(${600 - focusX * scale} ${360 - focusY * scale}) scale(${scale})`;
+    if (cameraPose !== previousCamera) {
+      camera.setAttribute('transform', cameraPose);
+      previousCamera = cameraPose;
+    }
     root.dataset.story = reveal >= .999 ? 'settled' : 'intro';
-    ribs.setAttribute('transform', `translate(${(t * 126) % 24} 0)`);
-    bottomRibs.setAttribute('transform', `translate(${-((t * 126) % 24)} 0)`);
-    roller.setAttribute('transform', `rotate(${t * 126 / 21 * 180 / Math.PI})`);
+    const phase = (t * beltSpeed) % ribSpacing;
+    ribs.setAttribute('transform', `translate(${phase} 0)`);
+    turnRibs.forEach((rib, i) => {
+      const distance = phase + i * ribSpacing;
+      if (distance >= visibleArc) { rib.style.display = 'none'; return; }
+      const angle = distance / rollerRadius;
+      rib.style.display = '';
+      rib.setAttribute('transform', `translate(${rollerRadius * Math.sin(angle)} ${rollerRadius * (1 - Math.cos(angle))})`);
+    });
+    bottomRibs.setAttribute('stroke-dashoffset', String(phase));
+    roller.setAttribute('transform', `rotate(${t * beltSpeed / rollerRadius * 180 / Math.PI})`);
+    for (const tread of treads) tread.ink = 0;
     let latestImpact = Infinity;
     parcels.forEach((parcel, i) => {
-      // Every reused actor begins beyond the left frame and finishes fully occluded.
       const elapsed = t + 2.05 - i * interval;
-      if (elapsed < 0) { parcel.setAttribute('transform', 'translate(-1200 900)'); return; }
-      const age = elapsed % cycle;
-      if (age > 7.05) { parcel.setAttribute('transform', 'translate(-1200 900)'); return; }
-      const p = pose(age);
-      parcel.setAttribute('transform', `translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.angle.toFixed(3)})`);
-      if (age >= 5.7) latestImpact = Math.min(latestImpact, age - 5.7);
+      const age = elapsed < 0 ? 0 : elapsed % cycle;
+      const p = age < beltEnd ? (age ? { x: startX + beltSpeed * age, y: beltCenterY, angle: 0 } : waiting) : fall.at(age - beltEnd);
+      if (parcel.last !== p) {
+        parcel.last = p;
+        parcel.box.setAttribute('transform', `translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.angle.toFixed(3)})`);
+        turnBox(parcel, p.angle);
+        const lift = Math.max(0, floorY - p.y - 32);
+        parcel.ground(p.x + .3 * lift, floorY, 1, 1 - lift / 140);
+        parcel.belt(p.x - beltLip, 0, 1, 1 - Math.max(0, p.x - beltLip) / 45);
+      }
+      for (const tread of treads) {
+        if (p.x < tread.x - treadWidth - 52 || p.x > tread.x + 42) continue;
+        const gap = tread.y + (p.x - tread.x) * lean - (p.y + 32);
+        const ink = clamp(1 - Math.max(0, gap) / 105) * clamp(1 + (gap + 5) / 26);
+        if (ink <= tread.ink) continue;
+        tread.ink = ink;
+        tread.offset = 28 + (p.x + .3 * Math.max(0, gap) - tread.x) * 70 / treadWidth;
+      }
+      if (fall.impact) {
+        const sinceHit = age - beltEnd - fall.impact.time;
+        if (sinceHit >= 0) latestImpact = Math.min(latestImpact, sinceHit);
+      }
     });
+    for (const tread of treads) tread.stamp(tread.offset, -60, .9, tread.ink);
     const hit = latestImpact < .48 ? Math.sin(latestImpact / .48 * Math.PI * 2) * (1 - latestImpact / .48) : 0;
-    bump.setAttribute('transform', `rotate(${hit * 1.7} 594 511)`);
-    if (latestImpact < .5) {
+    if (hit !== previousRock) {
+      crest.setAttribute('transform', `rotate(${hit * .9} 28 0)`);
+      previousRock = hit;
+    }
+    if (fall.impact && latestImpact < .5) {
       const u = latestImpact / .5, s = Math.sin(Math.PI * u) * .85;
-      dust.setAttribute('transform', `translate(${569 + u * 9} ${441 - u * 21}) scale(${s})`);
-    } else dust.setAttribute('transform', 'translate(569 441) scale(0)');
+      dust.setAttribute('transform', `translate(${fall.impact.x + u * 9} ${fall.impact.y - u * 21}) scale(${s})`);
+    } else dust.setAttribute('transform', 'scale(0)');
     const inhale = (1 - Math.cos(t * Math.PI * 2 / 4.4)) / 2;
     if (breath) breath.setAttribute('transform', `translate(0 ${-inhale * 1.8}) translate(0 -49) scale(${1 + inhale * .009} ${1 + inhale * .014}) translate(0 49)`);
     if (head) head.setAttribute('transform', `rotate(${Math.sin(t * Math.PI * 2 / 4.4 - .3) * .6} 21 -184)`);
@@ -378,7 +481,11 @@ function createUnavailableScene(root: HTMLElement, reducedMotion: boolean) {
   function replay() { time = 0; draw(0); sync(); }
   document.addEventListener('visibilitychange', sync);
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    offscreen = !entries[0].isIntersecting; sync();
+    const nextOffscreen = !entries[entries.length - 1].isIntersecting;
+    if (offscreen !== nextOffscreen) {
+      offscreen = nextOffscreen;
+      sync();
+    }
   }, {threshold: 0}) : null;
   observer?.observe(svg);
   if (reducedMotion) time = 8;
