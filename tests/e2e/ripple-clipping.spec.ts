@@ -54,6 +54,7 @@ async function frameClip(locator: Locator): Promise<Box> {
 }
 
 async function checkWave(page: Page, control: Locator, label: string) {
+  await control.scrollIntoViewIfNeeded()
   await control.hover()
   await page.waitForTimeout(160)
   await page.mouse.down()

@@ -39,7 +39,7 @@ async function mountSizes(page: Page) {
       h(ui.AppleTag, { size, closable: true }, () => '标签'),
       h(ui.AppleAvatarGroup, { size, max: 1, items: [{ name: '林初' }, { name: 'Alex' }] }),
       h(ui.AppleTabs, { size, items }),
-      h(ui.AppleTree, { size, items: [{ ...items[0], children: [items[1]] }] }),
+      h(ui.AppleTree, { size, items: [{ ...items[0], children: [items[1]] }], expanded: ['one'] }),
       h(ui.AppleList, { size, items }),
       h(ui.AppleTable, { size, rowHeight: rowHeight.value, columns: [{ key: 'name', label: '名称', sortable: true }], rows, virtual: true, height: 160 }),
       h(ui.AppleMenu, { size, items }),
@@ -54,7 +54,7 @@ for (const width of [1440, 390]) {
     const expected = [24, 28, 36, 44, 52]
     for (let index = 0; index < expected.length; index++) {
       const column = page.locator(`[data-size-column="${index}"]`)
-      for (const selector of [':scope > .apple-button', '.apple-input-wrap:not(.apple-date-input)', '.apple-search', '.apple-select', '.apple-date-input', '.apple-stepper', '.apple-segmented', '.apple-otp__digit', '.apple-tabs__tab']) {
+      for (const selector of [':scope > .apple-button', '.apple-input-wrap:not(.apple-date-input)', '.apple-search', '.apple-select', '.apple-date-input', '.apple-stepper', '.apple-segmented', '.apple-otp__digit', '.apple-tabs__tab', '.apple-tree__row']) {
         const heights = await column.locator(selector).evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height))
         expect(heights.length, selector).toBeGreaterThan(0)
         for (const height of heights) expect.soft(height, `${index}: ${selector}`).toBeCloseTo(expected[index], 0)

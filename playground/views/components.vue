@@ -106,7 +106,6 @@ onBeforeUnmount(() => {
 .directory-index { display: flex; flex-direction: column; overflow: hidden; }
 .directory-header { flex-shrink: 0; }
 .directory-header > span { color: var(--apple-secondary); font-size: 12px; display: block; margin: 0 0 12px 8px; }
-.directory-tree { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-inline: var(--apple-focus-clearance, 6px); padding-block-start: var(--apple-focus-clearance, 6px); }
 @media (max-width: 900px) { .directory-index { display: none; } }
 .components-page > * { max-width: none; }
 .component-feed :deep(.feed-anchor) { scroll-margin-top: 96px; }

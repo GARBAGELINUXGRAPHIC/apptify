@@ -19,6 +19,7 @@ interface Gesture {
 interface Mask { image: HTMLImageElement; parent: HTMLElement; opacity: string; background: string }
 interface PhotoLayer {
   element: HTMLElement; restore: HTMLElement | null; close: () => void
+  initialFocus?: HTMLElement
   top: (value: boolean, depth: number) => void; modal: boolean; trap: boolean
   persistent: () => boolean; arrows?: (event: KeyboardEvent) => void
 }
@@ -178,7 +179,7 @@ export function createMobileImageViewer(registerLayer: (layer: PhotoLayer) => ()
         this.measure()
         this.releaseNavigation ??= holdPreviewNavigation(this.origin?.(this.current, false) ?? panel.ownerDocument.activeElement ?? panel)
         if (!this.disposeLayer) this.disposeLayer = registerLayer({
-          element: panel, restore: panel.ownerDocument.activeElement as HTMLElement | null,
+          element: panel, restore: panel.ownerDocument.activeElement as HTMLElement | null, initialFocus: panel,
           close: () => this.close(), persistent: () => this.phase === 'closing', modal: true, trap: true,
           top: (value, depth) => { this.isTop = value; this.depth = depth },
           arrows: event => { event.preventDefault(); void this.select(this.current + (event.key === 'ArrowRight' ? 1 : -1)) },

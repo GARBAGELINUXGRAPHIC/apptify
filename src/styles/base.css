@@ -138,7 +138,7 @@
 .apple-image__slide-caption { flex: none; width: 100%; padding: 12px 16px; color: var(--apple-text); background: var(--apple-surface); }
 .apple-image__slide-caption p { margin: 4px 0 0; color: var(--apple-secondary); }
 .apple-image__trigger--placeholder { background: transparent; }
-.apple-search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--apple-surface-alt); border: 1px solid transparent; border-radius: 8px; color: var(--apple-secondary); }
+.apple-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--apple-surface-alt); border: 1px solid transparent; color: var(--apple-secondary); }
 .apple-search { transition: background-color var(--apple-fast), border-color var(--apple-fast), box-shadow var(--apple-fast); }
 .apple-search:focus-within { border-color: var(--apple-accent); box-shadow: 0 0 0 3px color-mix(in srgb,var(--apple-accent) 20%,transparent); }
 .apple-search input { width: 100%; min-width: 0; padding: 10px 0; color: var(--apple-text); border: 0; outline: 0; background: transparent; }

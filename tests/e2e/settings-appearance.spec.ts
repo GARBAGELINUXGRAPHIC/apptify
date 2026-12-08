@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test'
 
+test('settings columns follow the component directory layout at each breakpoint', async ({ page }) => {
+  const bounds = (selector: string) => page.locator(selector).evaluate(element => {
+    const { x, width } = element.getBoundingClientRect()
+    return { x, width }
+  })
+  const treeSelector = '.directory-tree .apple-tree'
+
+  for (const width of [1440, 1024, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/components')
+    const content = await bounds('.components-content')
+    const tree = width > 900 ? await bounds(treeSelector) : null
+
+    await page.goto('/settings')
+    expect(await bounds('.settings-content'), `content at ${width}px`).toEqual(content)
+    if (tree) {
+      expect(await bounds(treeSelector), `tree at ${width}px`).toEqual(tree)
+    } else {
+      await expect(page.locator(treeSelector)).toBeHidden()
+      await expect(page.getByRole('button', { name: '展开目录', exact: true })).toBeVisible()
+    }
+  }
+})
+
 test('mobile settings directory animates a branch without resizing the dialog', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -47,6 +71,7 @@ test('appearance has four navigable settings with responsive columns and live de
   expect(await page.locator('.settings-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2)
   expect(sidebar!.x + sidebar!.width).toBeLessThan(panel!.x)
   await expect(page.locator('.settings-grid > .apple-card')).toHaveCount(4)
+  await expect(page.locator('.settings-grid .specimen-caption')).toHaveCount(0)
   const motion = page.getByRole('radiogroup', { name: '全局动效', exact: true })
   await motion.getByText('完整', { exact: true }).click()
   const accordion = page.locator('.motion-sample').getByRole('button', { name: '预览效果', exact: true })
@@ -94,6 +119,25 @@ test('glass resets independently to fifty percent opacity and twelve pixel blur'
   await page.reload()
   await expect(opacity).toHaveValue('50')
   await expect(blur).toHaveValue('12')
+})
+
+test('glass reset buttons are centered on their slider tracks', async ({ page }) => {
+  await page.goto('/settings')
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+
+    for (const name of ['玻璃不透明度', '玻璃模糊']) {
+      const slider = page.getByRole('slider', { name, exact: true })
+      const centerOffset = await slider.evaluate(element => {
+        const button = element.closest('.setting-control-row')!.querySelector('button')!
+        const track = element.getBoundingClientRect()
+        const reset = button.getBoundingClientRect()
+        return (reset.top + reset.bottom - track.top - track.bottom) / 2
+      })
+      expect(centerOffset, `${name} at ${width}px`).toBeCloseTo(0, 0)
+    }
+  }
 })
 
 test('individual resets preserve other settings and follow the resolved system theme', async ({ page }) => {

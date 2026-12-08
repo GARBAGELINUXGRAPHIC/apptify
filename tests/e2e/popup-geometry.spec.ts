@@ -53,6 +53,20 @@ for (const width of [390, 1280]) for (const [kind, selector] of demos) {
     await page.waitForTimeout(400)
     let p = await geometry(panel), a = await trigger.boundingBox()
     expect(p.side).toBe('bottom'); expect(p.y).toBeGreaterThan(a!.y + a!.height)
+    if (['menu', 'select', 'autocomplete', 'cascader'].includes(kind)) {
+      await expect(panel).toHaveCSS('border-radius', '10px')
+      const rows = panel.getByRole(kind === 'menu' ? 'menuitem' : 'option')
+      expect(await rows.count()).toBeGreaterThan(1)
+      let top = p.y + 1
+      for (const row of await rows.all()) {
+        await expect(row).toHaveCSS('margin', '0px')
+        const box = (await row.boundingBox())!
+        expect(box.x).toBeCloseTo(p.x + 1, 0)
+        expect(box.width).toBeCloseTo(p.width - 2, 0)
+        expect(box.y).toBeCloseTo(top, 0)
+        top += box.height
+      }
+    }
     await trigger.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 800, behavior: 'instant' }))
     await page.waitForTimeout(100)
     p = await geometry(panel); a = await trigger.boundingBox()
@@ -173,6 +187,19 @@ test('real Tooltip flips below a top-edge anchor and exits upward', async ({ pag
   expect((await geometry(panel)).y).toBeGreaterThan(anchor.y + anchor.height)
   const frames = await closeFrames(page, '#apple-tooltip .apple-popover-anchor button')
   expect(frames.some(f => f.side === 'bottom' && f.dy < 0)).toBe(true)
+})
+
+test('Tooltip closes when the pointer moves from the trigger onto the tooltip', async ({ page }) => {
+  await page.goto('/tests/e2e/fixtures/popup-geometry.html?kind=tooltip&motion=none')
+  await page.getByRole('button', { name: 'Hover' }).hover()
+  const panel = page.getByRole('tooltip')
+  await expect(panel).toBeVisible()
+  const { x, y } = await panel.evaluate(element => {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    return { x: left + width / 2, y: top + height / 2 }
+  })
+  await page.mouse.move(x, y)
+  await expect(panel).toBeHidden()
 })
 
 for (const width of [390,1280]) test(`real Time picker switches format, flips and closes at ${width}px`, async ({ page }) => {

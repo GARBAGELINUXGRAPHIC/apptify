@@ -21,7 +21,7 @@ export default defineHandbook({
       "name": "title",
       "type": "string",
       "default": "\"\"",
-      "description": "标题文字。"
+      "description": "标题文字。留空时按 tone 显示通知、提示、成功、警告或错误。"
     },
     {
       "name": "tone",
@@ -80,7 +80,7 @@ export default defineHandbook({
     {
       "name": "default",
       "type": "() => VNode[]（无 slot props）",
-      "description": "替代 title 与 message 的内容。"
+      "description": "替代 message 正文。"
     }
   ],
   "methods": [],

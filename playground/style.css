@@ -17,20 +17,12 @@ button { font: inherit; }
 .brand-symbol { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--apple-text); color: var(--apple-surface); font-weight: 600; font-size: 24px; line-height: 1; padding-bottom: 4px; font-family: Georgia,serif; }
 .user-trigger { width: 38px; height: 38px; border: 1px solid var(--apple-border); border-radius: 50%; display: grid; place-items: center; background: var(--apple-surface); color: var(--apple-text); transition: background var(--apple-fast); }
 .user-trigger:hover,.user-trigger[aria-expanded=true] { background: var(--apple-selected); }
-.user-popup.apple-popover { padding: 8px; }
-.user-summary { display: flex; align-items: center; gap: 12px; padding: 14px 10px 20px; }
+.user-popup.apple-popover { padding: 0; }
+.user-summary { display: flex; align-items: center; gap: 12px; padding: 22px 18px 20px; }
 .user-summary > div { min-width: 0; }
 .user-summary strong { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
 .user-summary strong small { padding: 2px 5px; border-radius: 4px; background: var(--apple-surface-alt); font-size: 9px; font-weight: 400; color: var(--apple-secondary); }
 .user-summary > div > span { display: block; color: var(--apple-secondary); font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
-.user-menu-list { border-top: 1px solid var(--apple-border); padding: 6px 0; }
-.user-menu-list > :is(button,a) { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--apple-text); font-size: 13px; text-align: left; text-decoration: none; }
-.user-menu-list > :is(button,a):hover { background: var(--apple-hover); }
-.user-menu-list > :is(button,a):active { background: var(--apple-pressed); }
-.user-menu-list span { flex: 1; }
-.user-menu-list svg,.user-menu-list small { color: var(--apple-secondary); }
-.user-menu-list small { margin-left: 5px; font-size: 11px; }
-.user-menu-list em { color: var(--apple-secondary); font-size: 10px; font-style: normal; }
 .auth-hint { font-size: 13px; color: var(--apple-secondary); margin: 0 0 24px; }
 .main-content { min-width: 0; width: 100%; max-width: 1280px; margin-inline: auto; padding: 48px 48px 0; min-height: calc(100dvh - 64px); }
 .page-kicker { color: var(--apple-secondary); font-size: 10px; font-weight: 500; margin-bottom: 20px; }
@@ -61,9 +53,10 @@ button { font: inherit; }
 .directory-layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 32px; align-items: start; }
 .directory-index { position: sticky; top: 100px; display: flex; flex-direction: column; max-height: calc(100dvh - 120px); overflow: hidden; padding-top: 16px; font-size: 13px; min-width: 0; }
 .directory-index > span { flex-shrink: 0; color: var(--apple-secondary); font-size: 12px; display: block; margin: 0 0 12px 8px; }
-.directory-index .apple-tree__row { min-height: 34px; }
 .directory-index .apple-tree__row > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.components-page { padding: 40px 40px 0; }
+.directory-tree { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-inline: var(--apple-focus-clearance, 6px); padding-block-start: var(--apple-focus-clearance, 6px); }
+.components-page { padding-block: 40px 0; }
+.components-page, .settings-page { padding-inline: 40px; }
 .components-content { min-width: 0; }
 @media (max-width: 900px) {
   .directory-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -146,7 +139,7 @@ pre { padding: 18px; overflow: auto; background: var(--apple-surface-alt); borde
 .settings-reset { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--apple-secondary); font-size: 12px; margin: 26px 0 48px; }
 .not-found-page { max-width: 740px; }
 @media (min-width: 1600px) { .main-content.home-page { max-width: 1420px; } .specimen-grid { gap: 24px; } }
-@media (max-width: 1100px) { .main-content { padding-inline: 28px; } .components-page { padding-inline: 32px; } .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .main-content { padding-inline: 28px; } .components-page, .settings-page { padding-inline: 32px; } .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) {
   .theme-options { gap: 8px; }
 }

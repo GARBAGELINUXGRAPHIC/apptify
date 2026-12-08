@@ -4,11 +4,11 @@ import { animatePopup, freezePopup, preparePopup, resetPopup } from '../core/pop
 import { OverlaySurface, showOverlaySurface, hideOverlaySurface } from '../core/overlay-surface'
 import { overlayZIndex } from '../core/layers'
 import {
-  Teleport, Transition, TransitionGroup, cloneVNode, defineComponent, h, markRaw, mergeProps, nextTick, withDirectives, vShow,
+  Teleport, Transition, TransitionGroup, cloneVNode, defineComponent, h, markRaw, mergeProps, nextTick, shallowRef, watchPostEffect, withDirectives, vShow,
   type Component, type PropType, type VNode,
 } from 'vue'
 import {
-  IconCheck, IconCircleCheck, IconAlertCircle, IconInfoCircle, IconX,
+  IconCheck, IconCircleCheck, IconAlertCircle, IconAlertTriangle, IconBell, IconInfoCircle, IconX,
 } from '@tabler/icons-vue'
 import { appleKey, resolveMotion, type AppleContext, type OverlayEntry } from '../core/context'
 import { ripple } from '../core/motion'
@@ -50,6 +50,7 @@ const presence = (name: string, motion: string, node: VNode | null, afterLeave: 
 interface Layer {
   element: HTMLElement
   restore: HTMLElement | null
+  initialFocus?: HTMLElement
   close: () => void
   top: (value: boolean, depth: number) => void
   modal: boolean
@@ -71,9 +72,9 @@ const focusable = (element: HTMLElement): HTMLElement[] =>
     'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
   )).filter(node => !node.hidden && !node.closest('[hidden],[inert]') &&
     node.ownerDocument.defaultView?.getComputedStyle(node).display !== 'none')
-const focusLayer = (layer: Layer) => {
-  const autofocus = layer.element.querySelector<HTMLElement>('[autofocus]')
-  ;(autofocus ?? focusable(layer.element)[0] ?? layer.element).focus({ preventScroll: true })
+const focusLayer = (layer: Layer, initialFocus?: HTMLElement) => {
+  const target = initialFocus ?? layer.element.querySelector<HTMLElement>('[autofocus]') ?? focusable(layer.element)[0] ?? layer.element
+  target.focus({ preventScroll: true })
 }
 
 // One document stack coordinates both declarative and service-created overlays.
@@ -101,7 +102,7 @@ function registerLayer(layer: Layer): () => void {
           if (!first || !last) {
             event.preventDefault()
             trapped.element.focus({ preventScroll: true })
-          } else if (event.shiftKey && (doc.activeElement === first || !trapped.element.contains(doc.activeElement))) {
+          } else if (event.shiftKey && (doc.activeElement === first || doc.activeElement === trapped.element || !trapped.element.contains(doc.activeElement))) {
             event.preventDefault()
             last.focus({ preventScroll: true })
           } else if (!event.shiftKey && (doc.activeElement === last || !trapped.element.contains(doc.activeElement))) {
@@ -153,7 +154,7 @@ function registerLayer(layer: Layer): () => void {
     }
   }
   update()
-  if (layer.trap) focusLayer(layer)
+  if (layer.trap) focusLayer(layer, layer.initialFocus)
   let disposed = false
   return () => {
     if (disposed) return
@@ -311,6 +312,16 @@ export const AppleDialog = createModal('AppleDialog', 'dialog')
 export const AppleDrawer = createModal('AppleDrawer', 'drawer')
 export const AppleSheet = createModal('AppleSheet', 'sheet')
 
+const snackbarTones = {
+  default: { title: '通知', icon: IconBell },
+  info: { title: '提示', icon: IconInfoCircle },
+  success: { title: '成功', icon: IconCircleCheck },
+  warning: { title: '警告', icon: IconAlertTriangle },
+  danger: { title: '错误', icon: IconAlertCircle },
+  error: { title: '错误', icon: IconAlertCircle },
+}
+const snackbarMotionDuration = 520
+
 export const AppleSnackbar = defineComponent({
   name: 'AppleSnackbar',
   inheritAttrs: false,
@@ -320,7 +331,7 @@ export const AppleSnackbar = defineComponent({
     modelValue: { type: Boolean, default: true },
     message: { type: String, default: '' },
     title: { type: String, default: '' },
-    tone: { type: String as PropType<'default' | 'info' | 'success' | 'warning' | 'danger' | 'error'>, default: 'default' },
+    tone: { type: String as PropType<keyof typeof snackbarTones>, default: 'default' },
     duration: { type: Number, default: 4000 },
     action: { type: String, default: '' },
     closable: { type: Boolean, default: true },
@@ -360,12 +371,13 @@ export const AppleSnackbar = defineComponent({
   },
   render() {
     const motion = motionOf(this, this.motion)
-    const glyph = this.tone === 'success' ? IconCircleCheck : ['error', 'danger', 'warning'].includes(this.tone) ? IconAlertCircle : IconInfoCircle
+    const duration = motion === 'full' ? snackbarMotionDuration : durationOf(motion)
+    const appearance = Object.hasOwn(snackbarTones, this.tone) ? snackbarTones[this.tone] : snackbarTones.default
     const notification = this.modelValue ? h('div', mergeProps(this.$attrs, {
-      ...sizeAttrs(this.size), class: ['apple-snackbar', `apple-snackbar--${this.tone}`],
+      ...sizeAttrs(this.size), class: ['apple-snackbar', 'apple-glass', `apple-snackbar--${this.tone}`],
       role: ['error', 'danger'].includes(this.tone) ? 'alert' : 'status',
       'aria-atomic': true, 'data-apple-motion': motion,
-      style: { '--apple-overlay-duration': `${durationOf(motion)}ms` },
+      style: { '--apple-toast-duration': `${duration}ms` },
       onMouseenter: () => { this.hovered = true; this.pause() },
       onMouseleave: () => { this.hovered = false; this.resume() },
       onFocusin: () => { this.focused = true; this.pause() },
@@ -373,19 +385,76 @@ export const AppleSnackbar = defineComponent({
         if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) { this.focused = false; this.resume() }
       },
     }), [
-      h(glyph, { class: 'apple-snackbar-symbol', size: 21, 'aria-hidden': true }),
-      h('div', { class: 'apple-snackbar-content' }, this.$slots.default?.() ?? [this.title ? h('strong', this.title) : null, h('span', this.message)]),
+      h(appearance.icon, { class: 'apple-snackbar-symbol', 'aria-hidden': true }),
+      h('div', { class: 'apple-snackbar-content' }, [
+        h('strong', this.title?.trim() ? this.title : appearance.title),
+        this.$slots.default?.() ?? (this.message ? h('span', this.message) : null),
+      ]),
       this.action ? h(AppleLink, { size: this.size, as: 'button', class: 'apple-snackbar-action', onClick: () => this.$emit('action') }, { default: () => this.action }) : null,
       this.closable ? iconButton('关闭通知', IconX, () => this.close()) : null,
     ]) : null
-    return presence('apple-toast', motion, notification, () => this.$emit('after-close'))
+    return presence('apple-toast', motion, notification, () => this.$emit('after-close'), duration)
   },
 })
+
+function trackSnackbarStack(stack: HTMLElement) {
+  const doc = stack.ownerDocument
+  const win = doc.defaultView!
+  const scopeSelector = '.apple-modal, [data-apple-navigation-scope]'
+  const scope = stack.closest(scopeSelector)
+  const observed = new Set<HTMLElement>()
+  let frame = 0
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule)
+
+  function measure() {
+    frame = 0
+    const list = stack.firstElementChild!.getBoundingClientRect()
+    const bars = Array.from((scope ?? doc).querySelectorAll<HTMLElement>('.apple-navibar > .apple-navibar__bar'))
+      .filter(bar => bar.closest(scopeSelector) === scope)
+    for (const bar of observed) {
+      if (!bars.includes(bar)) { resize?.unobserve(bar); observed.delete(bar) }
+    }
+
+    let bottom = 0
+    for (const bar of bars) {
+      if (!observed.has(bar)) { resize?.observe(bar, { box: 'border-box' }); observed.add(bar) }
+      if (bar.parentElement?.hasAttribute('data-preview-hidden') || win.getComputedStyle(bar).visibility !== 'visible') continue
+      const rect = bar.getBoundingClientRect()
+      if (rect.top <= rect.height && rect.height > 0 && rect.right > list.left && rect.left < list.right) bottom = Math.max(bottom, rect.bottom)
+    }
+    const offset = `${bottom}px`
+    if (stack.style.getPropertyValue('--apple-snackbar-nav-bottom') !== offset) stack.style.setProperty('--apple-snackbar-nav-bottom', offset)
+  }
+
+  function schedule() {
+    if (!frame) frame = win.requestAnimationFrame(measure)
+  }
+
+  const mutations = new MutationObserver(records => {
+    if (records.some(record => !stack.contains(record.target))) schedule()
+  })
+  mutations.observe(scope ?? doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'data-preview-hidden'] })
+  win.addEventListener('resize', schedule)
+  doc.addEventListener('scroll', schedule, true)
+  measure()
+  return () => {
+    win.cancelAnimationFrame(frame)
+    resize?.disconnect()
+    mutations.disconnect()
+    win.removeEventListener('resize', schedule)
+    doc.removeEventListener('scroll', schedule, true)
+  }
+}
 
 export const AppleOverlayHost = defineComponent({
   name: 'AppleOverlayHost',
   inject: { apple: { from: appleKey, default: undefined } },
-  data: () => ({ present: [] as Array<{ entry: OverlayEntry; open: boolean }> }),
+  setup() {
+    const snackbarStack = shallowRef<HTMLElement>()
+    watchPostEffect(onCleanup => { if (snackbarStack.value) onCleanup(trackSnackbarStack(snackbarStack.value)) })
+    return { snackbarStack }
+  },
+  data: () => ({ present: [] as Array<{ entry: OverlayEntry; open: boolean; leavingHeight?: number }> }),
   computed: {
     activeEntries(): OverlayEntry[] { return [...(contextOf(this)?.overlays.entries.value ?? [])] },
   },
@@ -394,7 +463,14 @@ export const AppleOverlayHost = defineComponent({
       immediate: true,
       handler(entries: OverlayEntry[]) {
         const active = new Set(entries.map(entry => entry.id))
-        this.present.forEach(item => { item.open = active.has(item.entry.id) })
+        this.present.forEach(item => {
+          const open = active.has(item.entry.id)
+          if (item.open && !open && item.entry.kind === 'snackbar') {
+            const position = this.$refs[item.entry.id] as HTMLElement | undefined
+            item.leavingHeight = position?.getBoundingClientRect().height
+          }
+          item.open = open
+        })
         entries.forEach(entry => {
           const item = this.present.find(item => item.entry.id === entry.id)
           if (item) item.entry = entry
@@ -424,17 +500,24 @@ export const AppleOverlayHost = defineComponent({
         default: () => h(entry.component as Component, { ...entry.props, close, sendMessage }),
       } : undefined)
     })
-    const snackbar = portal(this, h('div', { class: 'apple-snackbar-stack', 'aria-label': '通知' }, [
-      h(AppleAutoSize, null, { default: () => h(TransitionGroup, { name: 'apple-toast-stack', tag: 'div', class: 'apple-snackbar-list' }, {
-        default: () => notifications.map(({ entry, open }) => h('div', { key: entry.id, class: 'apple-snackbar-position' }, [
+    const snackbar = notifications.length ? portal(this, h('div', {
+      ref: 'snackbarStack', class: 'apple-snackbar-stack', 'aria-label': '通知',
+      'data-apple-motion': resolveMotion('inherit', context.motion.value.mode, context.motion.value.reduced),
+      style: { '--apple-toast-duration': `${snackbarMotionDuration}ms` },
+    }, [
+      h(TransitionGroup, { name: 'apple-toast-stack', tag: 'div', class: 'apple-snackbar-list', css: false }, {
+        default: () => notifications.map(({ entry, open, leavingHeight }) => h('div', {
+          key: entry.id, ref: entry.id, class: 'apple-snackbar-position',
+          style: leavingHeight === undefined ? undefined : { height: `${leavingHeight}px` },
+        }, [
           h(AppleSnackbar, {
             modelValue: open, title: entry.title, message: entry.message,
-            tone: entry.tone as 'default', duration: entry.duration,
+            tone: entry.tone as keyof typeof snackbarTones, duration: entry.duration,
             onClose: () => context.overlays.close(entry.id), onAfterClose: () => this.remove(entry.id),
           }),
         ])),
-      }) }),
-    ]))
+      }),
+    ])) : null
     return h('div', { class: 'apple-overlay-host' }, [...dialogs, snackbar])
   },
 })

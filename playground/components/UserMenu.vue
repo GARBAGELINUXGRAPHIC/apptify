@@ -9,7 +9,9 @@
     </div>
     <div class="user-menu-list">
       <apple-link as="button" @click="showProfile"><IconUser :size="17" /><span>个人资料</span><IconArrowUpRight :size="14" aria-hidden="true" /></apple-link>
-      <router-link to="/settings" @click="opened = false"><IconAdjustmentsHorizontal :size="17" /><span>偏好设置</span><IconArrowUpRight :size="14" aria-hidden="true" /></router-link>
+      <router-link v-slot="{ href, navigate, isExactActive }" to="/settings" custom>
+        <apple-link :href="href" :aria-current="isExactActive ? 'page' : undefined" @click="opened = false; navigate($event)"><IconAdjustmentsHorizontal :size="17" /><span>偏好设置</span><IconArrowUpRight :size="14" aria-hidden="true" /></apple-link>
+      </router-link>
     </div>
     <div class="user-menu-list user-menu-examples">
       <apple-link as="button" @click="openAuth('login')"><IconLogin :size="17" /><span>登录 <small>Login</small></span><em>示例</em></apple-link>
@@ -99,10 +101,16 @@ function showProfile() {
 
 <style>
 .user-popup.apple-popover { border-radius: 24px; background: var(--apple-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.user-popup .user-menu-list > .apple-link > .apple-link__content { width: 100%; justify-content: flex-start; gap: 11px; }
-.user-popup .user-menu-list > .apple-link { min-height: 44px; font-weight: 400; line-height: inherit; }
-.user-popup .user-menu-list > .apple-link:hover:not(:disabled) { background: var(--apple-hover); }
-.user-popup .user-menu-list > .apple-link:active:not(:disabled) { background: var(--apple-pressed); }
+.user-menu-list { width: 100%; border-top: 1px solid var(--apple-border); }
+.user-menu-list > .apple-link { display: flex; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 12px 18px; color: var(--apple-text); font-weight: 400; line-height: inherit; text-align: start; }
+.user-menu-list > .apple-link:focus-visible { outline: 3px solid var(--apple-accent); outline-offset: -3px; }
+.user-menu-list > .apple-link:hover:not([aria-disabled=true]) { background: var(--apple-hover); color: var(--apple-text); }
+.user-menu-list > .apple-link:active:not([aria-disabled=true]) { background: var(--apple-pressed); }
+.user-menu-list .apple-link__content { width: 100%; justify-content: flex-start; gap: 11px; }
+.user-menu-list .apple-link__content > span { flex: 1; }
+.user-menu-list svg, .user-menu-list small, .user-menu-list em { color: var(--apple-secondary); }
+.user-menu-list small { margin-left: 5px; font-size: 11px; }
+.user-menu-list em { font-size: 10px; font-style: normal; }
 .user-trigger.user-account-trigger { width: 44px; height: 44px; border: 0; background: transparent; }
 .user-trigger.user-account-trigger:focus-visible { outline: 3px solid var(--apple-accent); outline-offset: 2px; }
 .user-auth-dialog.apple-modal { border-radius: 24px; background: var(--apple-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }

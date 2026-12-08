@@ -1,9 +1,9 @@
 <template>
   <main>
-  <apple-container class="main-content settings-page" :data-preview-motion="previewMotion" :data-preview-ripple="rippleAllowed && apple.ripple.value.enabled">
+  <apple-container class="main-content directory-layout settings-page" :data-preview-motion="previewMotion" :data-preview-ripple="rippleAllowed && apple.ripple.value.enabled">
     <aside class="settings-sidebar">
-      <h1>设置</h1>
-      <nav aria-label="设置导航"><apple-tree v-model="selectedSetting" v-model:expanded="expandedSettings" :items="settingsTree" label="设置目录" @select="navigateSetting" /></nav>
+      <h1><IconAdjustmentsHorizontal :size="22" aria-hidden="true" />设置</h1>
+      <nav class="directory-tree" aria-label="设置导航"><apple-tree v-model="selectedSetting" v-model:expanded="expandedSettings" :items="settingsTree" label="设置目录" @select="navigateSetting" /></nav>
       <p>让界面跟随你的偏好。</p>
     </aside>
     <div class="settings-content">
@@ -13,8 +13,13 @@
     </header>
     <div class="settings-grid">
       <apple-card id="setting-theme" class="settings-section" tabindex="-1" aria-labelledby="theme-heading">
-        <div class="specimen-caption"><span>01 / 外观</span><IconPalette :size="18" aria-hidden="true" /></div>
-        <div class="settings-section-heading"><div><h2 id="theme-heading">主题</h2><p>选择喜欢的色彩，应用于所有页面。</p></div><apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认主题" @click="apple.theme.value.set('light')" /></div>
+        <div class="settings-section-heading">
+          <div>
+            <h2 id="theme-heading"><IconPalette :size="18" aria-hidden="true" />主题</h2>
+            <p>选择喜欢的色彩，应用于所有页面。</p>
+          </div>
+          <apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认主题" @click="apple.theme.value.set('light')" />
+        </div>
         <div class="theme-picker" role="group" aria-label="选择主题">
           <apple-link as="button" v-for="theme in themes" class="theme-choice" :key="theme.value" type="button" :aria-pressed="apple.theme.value.name === theme.value" :class="{ selected: apple.theme.value.name === theme.value }" @click="apple.theme.value.set(theme.value)">
             <span aria-hidden="true" class="theme-swatch" :style="{ background: theme.background, color: theme.accent }"><i /><i /><i /></span>
@@ -30,8 +35,13 @@
         </div>
       </apple-card>
       <apple-card id="setting-motion" class="settings-section" tabindex="-1" aria-labelledby="motion-heading">
-        <div class="specimen-caption"><span>02 / 动效</span><IconRipple :size="18" aria-hidden="true" /></div>
-        <div class="settings-section-heading"><div><h2 id="motion-heading">动效</h2><p>为页面切换和组件交互选择动效强度。</p></div><apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认动效" @click="setMotion('auto')" /></div>
+        <div class="settings-section-heading">
+          <div>
+            <h2 id="motion-heading"><IconRipple :size="18" aria-hidden="true" />动效</h2>
+            <p>为页面切换和组件交互选择动效强度。</p>
+          </div>
+          <apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认动效" @click="setMotion('auto')" />
+        </div>
         <apple-segmented-control :model-value="apple.motion.value.mode" :items="motionOptions" label="全局动效" @update:model-value="setMotion" />
         <p class="settings-note">{{ motionDescriptions[apple.motion.value.mode] }}<template v-if="apple.motion.value.reduced"> 系统已开启减少动态效果。</template></p>
         <div ref="motionDemo" class="effect-demo motion-sample" aria-label="动效自动演示" @pointerenter="motionPaused = true" @pointerleave="motionPaused = false" @focusin="motionPaused = true" @focusout="motionPaused = false">
@@ -39,14 +49,24 @@
         </div>
       </apple-card>
       <apple-card id="setting-ripple" class="settings-section" tabindex="-1" aria-labelledby="ripple-heading">
-        <div class="specimen-caption"><span>03 / 点击反馈</span><IconPointer :size="18" aria-hidden="true" /></div>
-        <div class="settings-section-heading"><div><h2 id="ripple-heading">点击波纹</h2><p>让每一次轻点，都有细微的回应。</p></div><apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认点击波纹" @click="apple.ripple.value.set(true)" /></div>
+        <div class="settings-section-heading">
+          <div>
+            <h2 id="ripple-heading"><IconPointer :size="18" aria-hidden="true" />点击波纹</h2>
+            <p>让每一次轻点，都有细微的回应。</p>
+          </div>
+          <apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认点击波纹" @click="apple.ripple.value.set(true)" />
+        </div>
         <apple-switch :model-value="rippleAllowed && apple.ripple.value.enabled" :disabled="!rippleAllowed" label="点击波纹" :hint="'减弱动效时自动关闭，可手动开启。\n关闭动效时，无法开启点击波纹。'" @update:model-value="apple.ripple.value.set" />
 	      <apple-button style="margin-top: 20px; /*border: 1px solid var(--apple-secondary)*/" variant="borderless">点击测试波纹</apple-button>
       </apple-card>
       <apple-card id="setting-glass" class="settings-section" tabindex="-1" aria-labelledby="glass-heading">
-        <div class="specimen-caption"><span>04 / 材质</span><IconAdjustmentsHorizontal :size="18" aria-hidden="true" /></div>
-        <div class="settings-section-heading"><div><h2 id="glass-heading">玻璃效果</h2><p>调整下拉浮层的底色与模糊程度。</p></div><apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认玻璃效果" @click="resetGlass" /></div>
+        <div class="settings-section-heading">
+          <div>
+            <h2 id="glass-heading"><IconAdjustmentsHorizontal :size="18" aria-hidden="true" />玻璃效果</h2>
+            <p>调整下拉浮层的底色与模糊程度。</p>
+          </div>
+          <apple-button variant="borderless" size="small" icon-only :icon="IconRestore" label="恢复默认玻璃效果" @click="resetGlass" />
+        </div>
         <div class="glass-controls">
           <div class="setting-control-row">
             <apple-slider :model-value="apple.glass.value.opacity" label="玻璃不透明度" :min="0" :max="100" :step="0.1" :format-value="formatOpacity" @update:model-value="setGlassOpacity" />
@@ -72,7 +92,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { IconCheck, IconRestore, IconPointer, IconPalette, IconAdjustmentsHorizontal, IconRipple } from '@tabler/icons-vue'
+import { IconAdjustmentsHorizontal, IconCheck, IconPalette, IconPointer, IconRestore, IconRipple } from '@tabler/icons-vue'
 import { defaultGlassSettings, resolveMotion, useApple, type Motion } from '../../src'
 
 const apple = useApple()
@@ -174,11 +194,11 @@ function reset() {
 </script>
 
 <style scoped>
-.settings-page { padding-bottom: 40px; display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 32px; align-items: start; }
+.settings-page { padding-bottom: 40px; }
 .settings-sidebar { position: sticky; top: 96px; min-width: 0; }
-.settings-sidebar h1 { font-size: 22px; margin: 0 0 24px 8px; }
+.settings-sidebar h1 { display: flex; align-items: center; gap: 8px; font-size: 22px; margin: 0 0 24px 8px; }
 .settings-sidebar p { color: var(--apple-secondary); font-size: 11px; line-height: 1.7; margin: 24px 8px 0; }
-.settings-content { min-width: 0; padding-inline: 0; }
+.settings-content { min-width: 0; }
 .settings-heading h2 { font-size: 30px; line-height: 1.2; margin: 0; font-weight: 650; }
 .settings-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .settings-heading .page-kicker { margin-bottom: 14px; }
@@ -187,12 +207,12 @@ function reset() {
 .settings-section { min-width: 0; margin: 0; scroll-margin-top: 88px; }
 .settings-section:focus-visible { outline: 2px solid var(--apple-accent); outline-offset: 4px; }
 .settings-section :deep(> .apple-card__body) { height: 100%; display: flex; flex-direction: column; padding: 12px; }
-.specimen-caption { margin-bottom: 20px; font-size: 10px; }
 .settings-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 .setting-control-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .setting-control-row > .apple-field { flex: 1; min-width: 0; }
 .setting-control-row > .apple-button, .settings-section-heading > .apple-button { flex-shrink: 0; }
-.settings-section h2 { font-size: 21px; line-height: 1.3; }
+.settings-section h2 { display: flex; align-items: center; gap: 8px; font-size: 21px; line-height: 1.3; }
+.settings-section h2 > svg { flex-shrink: 0; }
 .settings-section-heading p { margin-top: 9px; }
 .settings-card-foot { margin-top: auto; padding-top: 24px; color: var(--apple-secondary); font-size: 11px; line-height: 1.7; }
 #setting-theme { grid-row: span 3; overflow: visible; }
@@ -231,15 +251,26 @@ function reset() {
 .settings-page[data-preview-motion=reduced] .glass-sample-colors { animation-name: sample-reduced; }
 .settings-page[data-preview-motion=none] .glass-sample-colors { animation: none; }
 .glass-controls { display: grid; gap: 24px; margin-bottom: 24px; }
-.glass-controls .setting-control-row > .apple-button { align-self: flex-end; height: 44px; }
+.glass-controls .setting-control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+}
+.glass-controls .setting-control-row > .apple-field {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  grid-template-rows: subgrid;
+}
+.glass-controls .setting-control-row > .apple-button { grid-area: 2 / 2; height: 44px; }
 .glass-controls :deep(.apple-slider__value) { min-width: 58px; }
 
-@media (max-width: 900px) { .settings-page { grid-template-columns: 144px minmax(0, 1fr); gap: 24px; } }
-@media (max-width: 640px) {
-  .settings-page { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (max-width: 900px) {
   .settings-sidebar { position: static; }
-  .settings-sidebar h1 { margin-bottom: 12px; }
-  .settings-sidebar p { display: none; }
+  .settings-sidebar h1 { margin-bottom: 0; }
+  .settings-sidebar p, .settings-sidebar nav { display: none; }
+}
+@media (max-width: 640px) {
   .settings-heading h2 { font-size: 26px; }
   .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .settings-heading { align-items: flex-start; flex-direction: column; gap: 16px; }

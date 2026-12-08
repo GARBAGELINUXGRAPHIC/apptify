@@ -268,16 +268,32 @@ export const AppleColorPicker = defineComponent({
   inject: { apple: { from: appleKey, default: null } },
   props: { ...fieldProps, modelValue: { type: String, default: '#0071e3' }, allowTransparency: Boolean, showValue: { type: Boolean, default: true } },
   emits: ['update:modelValue', 'change'],
-  data() { return { inputId: useId(), opened: false, draft: this.modelValue, draftDirty: false, hexError: '', composing: false, hsv: hexToHsv(this.modelValue), alpha: hexAlpha(this.modelValue), dragging: false, pointerId: null as number | null, outside: null as ((event: PointerEvent) => void) | null } },
-  computed: { motionMode() { const context = this.apple as AppleContext | null; return resolveMotion(this.motion, context?.motion.value.mode, context?.motion.value.reduced) } },
+  data() {
+    const value = formatPickerHex(this.modelValue, this.allowTransparency)
+    return { inputId: useId(), opened: false, draft: value, draftDirty: false, hexError: '', composing: false, hsv: hexToHsv(value), alpha: hexAlpha(value), dragging: false, pointerId: null as number | null, outside: null as ((event: PointerEvent) => void) | null }
+  },
+  computed: {
+    displayValue(): string { return formatPickerHex(this.modelValue, this.allowTransparency) },
+    motionMode() { const context = this.apple as AppleContext | null; return resolveMotion(this.motion, context?.motion.value.mode, context?.motion.value.reduced) },
+  },
   watch: {
-    modelValue(value: string) { if (!this.draftDirty && !this.composing) this.draft = value; this.alpha = hexAlpha(value); const next = hexToHsv(value); if (next.s > 0 && next.v > 0) this.hsv.h = next.h; this.hsv.s = next.s; this.hsv.v = next.v },
+    modelValue() { this.syncModelValue() },
+    allowTransparency() { this.syncModelValue() },
     disabled(value: boolean) { if (value) this.close() }, loading(value: boolean) { if (value) this.close() },
     motionMode(mode: string) { if (mode !== 'full') finishPopup(this.$refs.menu as HTMLElement) },
   },
   mounted() { this.outside = (event: PointerEvent) => { if (!(this.$el as HTMLElement).contains(event.target as Node)) this.close() }; document.addEventListener('pointerdown', this.outside) },
   beforeUnmount() { this.endPlane(); freezePopup(this.$refs.menu as HTMLElement); if (this.outside) document.removeEventListener('pointerdown', this.outside) },
   methods: {
+    syncModelValue() {
+      const value = this.displayValue
+      if (!this.draftDirty && !this.composing) this.draft = value
+      this.alpha = hexAlpha(value)
+      const next = hexToHsv(value)
+      if (next.s > 0 && next.v > 0) this.hsv.h = next.h
+      this.hsv.s = next.s
+      this.hsv.v = next.v
+    },
     close(restoreFocus = false) { if (restoreFocus) (this.$refs.trigger as HTMLButtonElement)?.focus({ preventScroll: true }); this.opened = false; this.composing = false; this.endPlane() },
     toggle() { if (this.disabled || this.loading) return; if (this.opened) this.close(); else this.opened = true },
     endPlane(commit = false) { const dragging = this.dragging; this.dragging = false; const plane = this.$refs.plane as HTMLElement | undefined; if (this.pointerId !== null && plane?.hasPointerCapture?.(this.pointerId)) plane.releasePointerCapture(this.pointerId); this.pointerId = null; if (dragging && commit) this.update(hsvToHex(this.hsv), true) },
@@ -301,7 +317,7 @@ export const AppleColorPicker = defineComponent({
     const inactive = this.disabled || this.loading
     return field(this, h('div', { class: 'apple-color-row', 'data-apple-popup-open': this.opened ? true : undefined, onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape' && this.opened) { event.preventDefault(); event.stopPropagation(); this.close(true) } }, onFocusout: (event: FocusEvent) => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.close() } }, [
       h('button', { ...controlAttrs(this), ref: 'trigger', type: 'button', name: undefined, class: ['apple-color-picker', this.$attrs.class], 'aria-expanded': this.opened, 'aria-haspopup': 'dialog', 'aria-controls': `${this.inputId}-menu`, style: { '--apple-picked-color': this.modelValue }, onClick: this.toggle }, h('span', { 'aria-hidden': true })),
-      this.showValue ? h('span', { class: 'apple-color__value' }, this.modelValue.toUpperCase()) : null,
+      this.showValue ? h('span', { class: 'apple-color__value' }, this.displayValue.toUpperCase()) : null,
       this.$attrs.name ? h('input', { type: 'hidden', name: this.$attrs.name, value: this.modelValue, disabled: this.disabled || this.loading }) : null,
       colorMenuTransition(withDirectives(h('div', { ref: 'menu', id: `${this.inputId}-menu`, class: 'apple-field-menu apple-color-menu', role: 'dialog', 'aria-label': this.label || this.$attrs['aria-label'] || '选择颜色', 'aria-hidden': !this.opened || inactive ? true : undefined, inert: !this.opened || inactive }, h('div', { class: 'apple-color-menu__content' }, [
         h('div', { ref: 'plane', class: 'apple-color-plane', role: 'slider', tabindex: inactive ? -1 : 0, 'aria-disabled': inactive || undefined, 'aria-label': '饱和度与亮度', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(this.hsv.s), 'aria-valuetext': `饱和度 ${Math.round(this.hsv.s)}%，亮度 ${Math.round(this.hsv.v)}%`, style: { backgroundColor: `hsl(${this.hsv.h} 100% 50%)` }, onPointerdown: this.plane, onPointermove: this.plane, onPointerup: () => this.endPlane(true), onPointercancel: () => this.endPlane(), onLostpointercapture: () => this.endPlane(), onKeydown: this.planeKey }, h('span', { class: 'apple-color-plane__thumb', style: { left: `${this.hsv.s}%`, top: `${100 - this.hsv.v}%`, backgroundColor: hsvToHex(this.hsv) } })),
@@ -327,6 +343,12 @@ function normalizeHex(hex: string, allowAlpha = false): string | null {
   if (!/^[\da-f]+$/i.test(value) || !(allowAlpha ? [3, 4, 6, 8] : [3, 6]).includes(value.length)) return null
   if (value.length === 3 || value.length === 4) value = [...value].map(char => char + char).join('')
   return `#${value.toLowerCase()}`
+}
+function formatPickerHex(hex: string, allowTransparency: boolean): string {
+  if (!allowTransparency) return hex
+  if (hex.trim().toLowerCase() === 'transparent') return '#00000000'
+  const color = normalizeHex(hex, true)
+  return color?.length === 7 ? `${color}ff` : color ?? hex
 }
 function hexAlpha(value: string): number {
   if (value.trim().toLowerCase() === 'transparent') return 0

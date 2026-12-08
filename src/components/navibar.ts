@@ -64,7 +64,7 @@ export const AppleNavibar = defineComponent({
     },
     measureMenu() {
       const links = this.$refs.links as HTMLElement | undefined
-      if (this.collapsed && links) this.menuHeight = links.scrollHeight
+      if (this.collapsed && links) this.menuHeight = links.offsetHeight
     },
     measure() {
       const bar = this.$refs.bar as HTMLElement | undefined

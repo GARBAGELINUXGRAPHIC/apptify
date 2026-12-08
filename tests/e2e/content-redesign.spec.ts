@@ -41,7 +41,8 @@ test('virtual table keeps a bounded DOM, scrolls through all records, and resize
 
 test('tree row clicks expand and selection uses a static flat background like the sidebar', async ({ page }) => {
   await openComponent(page, 'apple-tree')
-  const tree = activeCard(page).getByRole('tree', { name: '树形列表', exact: true })
+  const card = activeCard(page)
+  const tree = card.getByRole('tree', { name: '树形列表', exact: true })
   await tree.locator('.apple-tree__row').filter({ hasText: '设计资源' }).click()
   await expect(tree.getByRole('treeitem', { name: '组件', exact: true })).toBeVisible()
   await expect(tree.locator('.apple-selection-indicator')).toHaveCount(0)
@@ -50,13 +51,13 @@ test('tree row clicks expand and selection uses a static flat background like th
     target.click()
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const style = getComputedStyle(target)
-    return { transform: style.transform, transition: style.transitionProperty, radius: style.borderRadius }
+    return { transform: style.transform, transition: style.transitionProperty }
   })
   expect(sampling.transition).not.toContain('transform')
   expect(sampling.transform).toBe('none')
-  expect(sampling.radius).toBe('0px')
   await expect(tree.getByRole('treeitem', { name: '项目文件', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(tree.locator('.is-selected')).toHaveCount(1)
+  await expect(tree.locator('.is-selected')).toHaveCSS('border-radius', await card.locator('.apple-search').evaluate(element => getComputedStyle(element).borderRadius))
   await page.locator('.apple-tree__row.is-selected').evaluateAll(rows => Promise.all(rows.flatMap(row => row.getAnimations().map(animation => animation.finished.catch(() => undefined)))))
   const sidebarColor = await page.locator('.sidebar .apple-tree__row.is-selected').evaluate(element => getComputedStyle(element).backgroundColor)
   await expect(tree.locator('.is-selected')).toHaveCSS('background-color', sidebarColor)
@@ -74,10 +75,11 @@ test('tree expands and collapses branches in place while keeping keyboard naviga
   const branch = root.locator(':scope > .apple-tree__branch')
   const siblingTop = () => sibling.evaluate(element => element.getBoundingClientRect().top - element.closest('[role="tree"]')!.getBoundingClientRect().top)
   const closedTop = await siblingTop()
+  const rowHeight = (await sibling.boundingBox())!.height
 
   await root.press('ArrowRight')
   await expect.poll(() => branch.evaluate(element => element.getAnimations().some(animation => animation instanceof CSSTransition && animation.transitionProperty === 'grid-template-rows'))).toBe(true)
-  await expect.poll(siblingTop).toBeGreaterThanOrEqual(closedTop + 80)
+  await expect.poll(siblingTop).toBeCloseTo(closedTop + rowHeight * 2, 0)
   await root.press('ArrowRight')
   await expect(child).toBeFocused()
 

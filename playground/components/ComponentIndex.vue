@@ -41,6 +41,5 @@ function navigate(item: AppleTreeItem) {
 
 <style scoped>
 .component-index { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.component-index :deep(.apple-tree__row) { min-height: 34px; }
 .component-index :deep(.apple-tree__row > span:last-child) { min-width: 0; overflow-wrap: anywhere; }
 </style>

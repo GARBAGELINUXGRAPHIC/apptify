@@ -85,6 +85,7 @@ for (const width of [1440, 390]) {
     { tag: 'apple-dialog', trigger: '打开对话框', title: '保存更改？', axis: 'y' },
     { tag: 'apple-drawer', trigger: '打开抽屉', title: '偏好设置', axis: 'x' },
     { tag: 'apple-sheet', trigger: '打开底部面板', title: '分享这份灵感', axis: 'y' },
+    { tag: 'apple-action-sheet', trigger: '选择操作', title: '山间的一刻', axis: 'y' },
   ]) {
     test(`${example.tag} keeps its DOM and scroll lock during a moving exit at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -94,6 +95,20 @@ for (const width of [1440, 390]) {
       const dialog = page.getByRole('dialog', { name: example.title, exact: true })
       await expect(dialog).toBeVisible()
       await expect(page.locator('.apple-modal-presence-enter-active')).toHaveCount(0)
+      if (example.tag === 'apple-action-sheet') {
+        await expect(dialog).toHaveCSS('border-radius', '10px 10px 0px 0px')
+        const group = dialog.locator('.apple-action-sheet-items')
+        const bounds = (await group.boundingBox())!
+        let top = bounds.y
+        for (const row of await group.getByRole('button').all()) {
+          await expect(row).toHaveCSS('margin', '0px')
+          const box = (await row.boundingBox())!
+          expect(box.x).toBeCloseTo(bounds.x, 0)
+          expect(box.width).toBeCloseTo(bounds.width, 0)
+          expect(box.y).toBeCloseTo(top, 0)
+          top += box.height
+        }
+      }
       const moving = await dialog.evaluate(async (element, axis) => {
         element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
         await Promise.resolve()
@@ -171,27 +186,101 @@ for (const width of [1440, 390]) {
   })
 }
 
-test('service toasts slide left into position and slide right out, without an opacity fade', async ({ page }) => {
+test('service toasts take 520ms to slide horizontally in and out without fading', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await openComponent(page, 'apple-snackbar')
   await page.getByRole('button', { name: '成功提示', exact: true }).click()
   const toast = page.locator('.apple-snackbar').filter({ hasText: '你的更改已保存' })
   await expect(toast).toHaveCount(1)
-  const entering = await toast.evaluate(element => ({ x: new DOMMatrixReadOnly(getComputedStyle(element).transform).m41, opacity: getComputedStyle(element).opacity }))
+  const sample = (element: Element) => {
+    const style = getComputedStyle(element)
+    const matrix = new DOMMatrixReadOnly(style.transform)
+    return { x: matrix.m41, y: matrix.m42, opacity: style.opacity, duration: style.transitionDuration }
+  }
+  const entering = await toast.evaluate(sample)
   expect(entering.x).toBeGreaterThan(0)
+  expect(entering.y).toBe(0)
   expect(entering.opacity).toBe('1')
+  expect(entering.duration).toBe('0.52s')
   await expect(page.locator('.apple-toast-enter-active')).toHaveCount(0)
   await expect.poll(() => toast.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41)).toBe(0)
   await toast.getByRole('button', { name: '关闭通知' }).click()
   await expect(page.locator('.apple-toast-leave-active')).toHaveCount(1)
-  const leaving = await toast.evaluate(async element => {
-    await new Promise(resolve => setTimeout(resolve, 80))
-    return { x: new DOMMatrixReadOnly(getComputedStyle(element).transform).m41, opacity: getComputedStyle(element).opacity }
-  })
-  expect(leaving.x).toBeGreaterThan(0)
+  await expect.poll(async () => (await toast.evaluate(sample)).x).toBeGreaterThan(0)
+  const leaving = await toast.evaluate(sample)
+  expect(leaving.y).toBe(0)
   expect(leaving.opacity).toBe('1')
+  expect(leaving.duration).toBe('0.52s')
   await expect(toast).toHaveCount(0)
 })
+
+test('the remaining notification moves the full gap upward over 520ms after a dismissal', async ({ page }) => {
+  await openComponent(page, 'apple-snackbar')
+  await page.getByRole('button', { name: '堆叠提示', exact: true }).click()
+  const first = page.locator('.apple-snackbar').filter({ hasText: '第一条消息' })
+  const remaining = page.locator('.apple-snackbar-position').filter({ hasText: '第二条消息' })
+  await expect(remaining).toBeVisible()
+  await expect(page.locator('.apple-toast-enter-active')).toHaveCount(0)
+  const landing = (await first.boundingBox())!.y
+  const start = (await remaining.boundingBox())!.y
+
+  await first.getByRole('button', { name: '关闭通知' }).click()
+  await expect(first).toHaveClass(/apple-toast-leave-active/)
+  expect((await remaining.boundingBox())!.y).toBe(start)
+  await expect(remaining).toHaveClass(/apple-toast-stack-move/, { timeout: 1800 })
+  const movement = await remaining.evaluate(element => {
+    const transition = element.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform')!
+    const duration = Number(transition.effect!.getTiming().duration)
+    transition.pause()
+    transition.currentTime = 0
+    const from = element.getBoundingClientRect().top
+    transition.currentTime = duration / 2
+    const halfway = element.getBoundingClientRect().top
+    transition.play()
+    return { duration, from, halfway }
+  })
+  expect(movement.duration).toBe(520)
+  expect(movement.from).toBeCloseTo(start)
+  expect(movement.halfway).toBeGreaterThan(landing)
+  expect(movement.halfway).toBeLessThan(start)
+  await expect.poll(async () => (await remaining.boundingBox())!.y).toBeCloseTo(landing)
+})
+
+for (const width of [390, 1440]) {
+  test(`service notifications stack below the visible Navibar at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const mobile = width === 390
+    if (mobile) await page.evaluate(() => localStorage.setItem('apptify:preferences', JSON.stringify({ theme: 'dark' })))
+    await openComponent(page, 'apple-snackbar')
+    await page.getByRole('button', { name: '堆叠提示', exact: true }).click()
+
+    const nav = page.locator('.site-nav > .apple-navibar__bar')
+    const stack = page.locator('.apple-snackbar-stack')
+    const first = stack.locator('.apple-snackbar').filter({ hasText: '第一条消息' })
+    const second = stack.locator('.apple-snackbar').filter({ hasText: '第二条消息' })
+    await expect(first.locator('strong')).toHaveText('成功')
+    await expect(first).toHaveCSS('backdrop-filter', 'blur(12px) saturate(2)')
+    await expect(first).toHaveCSS('background-color', mobile ? 'rgba(0, 0, 0, 0.5)' : 'rgba(255, 255, 255, 0.5)')
+    await expect(page.locator('.apple-toast-enter-active')).toHaveCount(0)
+
+    const firstBounds = (await first.boundingBox())!
+    const secondBounds = (await second.boundingBox())!
+    const navBounds = (await nav.boundingBox())!
+    const edge = mobile ? 12 : 16
+    expect(firstBounds.y).toBe(navBounds.y + navBounds.height + edge)
+    expect(firstBounds.x + firstBounds.width).toBe(width - edge)
+    expect(secondBounds.x).toBe(firstBounds.x)
+    expect(secondBounds.y).toBe(firstBounds.y + firstBounds.height + 10)
+    expect((await first.locator('.apple-snackbar-symbol').boundingBox())!.x).toBeLessThan((await first.locator('strong').boundingBox())!.x)
+
+    await nav.evaluate(element => { (element as HTMLElement).style.height = '86px' })
+    await expect(stack).toHaveCSS('top', `${86 + edge}px`)
+    await nav.evaluate(element => { (element as HTMLElement).hidden = true })
+    await expect(stack).toHaveCSS('top', `${edge}px`)
+    await nav.evaluate(element => { (element as HTMLElement).hidden = false })
+    await expect(stack).toHaveCSS('top', `${86 + edge}px`)
+  })
+}
 
 test('popover uses translucent backdrop filtering and retains its panel through leave', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })

@@ -283,6 +283,20 @@ describe('overlay lifecycle', () => {
 })
 
 describe('notification queue', () => {
+  it('renders a tone-based title alongside slotted content and accepts a custom title', async () => {
+    const wrapper = mounted(mount(AppleSnackbar, {
+      props: { tone: 'success', message: '备用正文', duration: 0 },
+      slots: { default: '首选正文' },
+    }))
+    const content = wrapper.get('.apple-snackbar-content')
+    expect(wrapper.get('.apple-snackbar-symbol').classes()).toContain('tabler-icon-circle-check')
+    expect(content.get('strong').text()).toBe('成功')
+    expect(content.text()).toContain('首选正文')
+    expect(content.text()).not.toContain('备用正文')
+    await wrapper.setProps({ title: '同步完成' })
+    expect(content.get('strong').text()).toBe('同步完成')
+  })
+
   it('retains service notifications during their rightward leave motion', async () => {
     const apple = createApple()
     const first = apple.notify('已保存', { duration: 0 })

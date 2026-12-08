@@ -1,6 +1,18 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
+
+async function expectMenuHover(popup: Locator) {
+  const color = await popup.evaluate(element => getComputedStyle(element).color)
+  const rows = popup.locator('.user-menu-list > .apple-link')
+  await expect(rows).toHaveCount(4)
+  for (const row of await rows.all()) {
+    await row.hover()
+    await row.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+    await expect(row.locator('.apple-link__content > span')).toHaveCSS('color', color)
+    await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  }
+}
 
 test('account menu retains dark theme colors at full glass opacity', async ({ page }) => {
   await page.goto('/settings')
@@ -16,6 +28,8 @@ test('account menu retains dark theme colors at full glass opacity', async ({ pa
   await expect(popup).toHaveCSS('backdrop-filter', 'none')
   await expect(popup.locator('.user-summary small')).toHaveCSS('background-color', 'rgb(43, 43, 46)')
   await expect(popup.getByText('lin.chu@example.com', { exact: true })).toHaveCSS('color', 'rgb(170, 170, 176)')
+  await expect(popup.getByRole('link', { name: '偏好设置', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expectMenuHover(popup)
 })
 
 test('component documentation link opens the API and its copyable example by keyboard', async ({ page }) => {
@@ -60,6 +74,26 @@ for (const width of [320, 1440]) {
     await expect(popup).toHaveCSS('backdrop-filter', 'none')
     await expect(popup.locator('.user-menu-list button.apple-link')).toHaveCount(3)
     await expect(popup.locator('.user-menu-list').first().locator('.tabler-icon-arrow-up-right')).toHaveCount(2)
+    await expect(popup).not.toHaveClass(/apple-popover-presence-enter-active/)
+    const labelPositions = await popup.locator('.user-menu-list .apple-link__content > span').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().left))
+    expect(labelPositions).toEqual(Array(4).fill(labelPositions[0]))
+    await expectMenuHover(popup)
+    const panel = (await popup.boundingBox())!
+    for (const group of await popup.locator('.user-menu-list').all()) {
+      await expect(group).toHaveCSS('border-top-width', '1px')
+      const divider = (await group.boundingBox())!
+      expect(divider.x).toBeCloseTo(panel.x + 1, 0)
+      expect(divider.width).toBeCloseTo(panel.width - 2, 0)
+      let top = divider.y + 1
+      for (const row of await group.locator('a, button').all()) {
+        await expect(row).toHaveCSS('margin', '0px')
+        const box = (await row.boundingBox())!
+        expect(box.x).toBeCloseTo(divider.x, 0)
+        expect(box.width).toBeCloseTo(divider.width, 0)
+        expect(box.y).toBeCloseTo(top, 0)
+        top += box.height
+      }
+    }
     await popup.getByRole('button', { name: '个人资料', exact: true }).click()
     await expect(page.getByRole('dialog', { name: '个人资料', exact: true })).toBeVisible()
   })

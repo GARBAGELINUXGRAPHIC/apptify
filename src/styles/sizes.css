@@ -93,7 +93,8 @@
 .apple-button__content { gap: var(--apple-size-gap); }
 .apple-button__content > svg, .apple-link__content > svg, .apple-search > svg { width: var(--apple-size-icon); height: var(--apple-size-icon); flex-shrink: 0; }
 .apple-link[data-apple-size] { font-size: var(--apple-size-font); line-height: var(--apple-size-line); }
-.apple-search { min-height: var(--apple-size-height); padding-inline: var(--apple-size-x); gap: var(--apple-size-gap); }
+.apple-search, .apple-tree__row { box-sizing: border-box; min-height: var(--apple-size-height); border-radius: 8px; }
+.apple-search { padding-inline: var(--apple-size-x); gap: var(--apple-size-gap); }
 .apple-search input { font-size: var(--apple-size-font); line-height: var(--apple-size-line); padding-block: calc((var(--apple-size-height) - var(--apple-size-line) - 2px) / 2); }
 .apple-search button { padding: 0; }
 
@@ -160,7 +161,7 @@
 .apple-table--virtual td { padding-block: 0; }
 .apple-table__sort { min-height: calc(var(--apple-size-row) - 1px); }
 .apple-table__select input { width: var(--apple-size-choice); height: var(--apple-size-choice); }
-.apple-tree__row, .apple-list__item { min-height: var(--apple-size-row); padding-block: var(--apple-size-gap); font-size: var(--apple-size-font); }
+.apple-list__item { min-height: var(--apple-size-row); padding-block: var(--apple-size-gap); font-size: var(--apple-size-font); }
 .apple-tag { min-height: var(--apple-size-tag); padding: 0 var(--apple-size-gap); font-size: max(10px, calc(var(--apple-size-font) - 2px)); line-height: var(--apple-size-tag); }
 .apple-tag button { width: var(--apple-size-tag); height: var(--apple-size-tag); min-width: 0; min-height: 0; }
 .apple-badge__value { min-width: var(--apple-size-badge); height: var(--apple-size-badge); padding-inline: var(--apple-size-gap); font-size: max(10px, calc(var(--apple-size-font) - 2px)); }
@@ -195,7 +196,7 @@
 .apple-modal-header, .apple-modal-body, .apple-modal-footer { padding: var(--apple-size-padding); }
 .apple-modal-header h2 { font-size: calc(var(--apple-size-font) + 4px); }
 .apple-modal .apple-overlay-icon { width: var(--apple-size-height); height: var(--apple-size-height); }
-.apple-snackbar { padding: var(--apple-size-x) var(--apple-size-padding); gap: var(--apple-size-gap); }
+.apple-snackbar { padding: calc(var(--apple-size-x) + 2px) var(--apple-size-padding); gap: calc(var(--apple-size-gap) + 4px); }
 .apple-popover { padding: var(--apple-size-gap); }
 .apple-menu-item { min-height: var(--apple-size-height); padding: var(--apple-size-gap) var(--apple-size-x); font-size: var(--apple-size-font); }
 .apple-action-sheet-item { min-height: var(--apple-size-row); padding: var(--apple-size-gap) var(--apple-size-x); font-size: var(--apple-size-font); }
@@ -213,8 +214,8 @@
 .apple-calendar__header .apple-field__icon { width: var(--apple-size-height); height: var(--apple-size-height); }
 .apple-calendar__day { max-height: var(--apple-size-height); font-size: var(--apple-size-font); }
 .apple-calendar__choice { min-height: var(--apple-size-row); font-size: var(--apple-size-font); }
-.apple-tree__row { padding-block: 0; }
-.apple-tree__toggle, .apple-tree__spacer { flex-basis: var(--apple-size-height); width: var(--apple-size-height); height: var(--apple-size-row); }
+.apple-tree__row { font-size: var(--apple-size-font); }
+.apple-tree__toggle, .apple-tree__spacer { flex-basis: var(--apple-size-height); width: var(--apple-size-height); height: var(--apple-size-height); }
 .apple-list__label { font-size: var(--apple-size-font); }
 .apple-badge__value--dot { min-width: 0; width: calc(var(--apple-size-gap) + 4px); height: calc(var(--apple-size-gap) + 4px); padding: 0; }
 .apple-tag { line-height: calc(var(--apple-size-tag) - 2px); }

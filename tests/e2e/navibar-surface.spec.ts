@@ -22,6 +22,19 @@ for (const [theme, label, base] of [['light', '浅色', '255, 255, 255'], ['dark
     await expect.poll(() => bar.locator('.apple-navibar__menu').evaluate(element => Math.abs(element.getBoundingClientRect().height - Number.parseFloat((element as HTMLElement).style.height)))).toBeLessThan(.5)
     await expect.poll(() => page.locator('.apple-provider').first().evaluate(element => element.getAnimations({ subtree: true }).filter(animation => Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)) && animation.playState === 'running').length)).toBe(0)
     await expect(bar.getByRole('link', { name: '首页', exact: true })).toBeVisible()
+    const menu = bar.locator('.apple-navibar__links')
+    await expect(menu).toHaveCSS('border-radius', '0px 0px 10px 10px')
+    const bounds = (await menu.boundingBox())!
+    expect((await bar.locator('.apple-navibar__menu').boundingBox())!.height).toBeCloseTo(bounds.height, 0)
+    let top = bounds.y
+    for (const row of await menu.getByRole('link').all()) {
+      await expect(row).toHaveCSS('margin', '0px')
+      const box = (await row.boundingBox())!
+      expect(box.x).toBeCloseTo(bounds.x, 0)
+      expect(box.width).toBeCloseTo(bounds.width, 0)
+      expect(box.y).toBeCloseTo(top, 0)
+      top += box.height
+    }
     await page.screenshot({ path: test.info().outputPath(`mobile-nav-${theme}.png`) })
     await page.keyboard.press('Escape')
     await check()

@@ -162,7 +162,7 @@ Table 另支持 `virtual=false`、`height=360`、`rowHeight`（默认跟随 size
 | `AppleDialog` | `v-model: boolean=false`；以下 Modal 公共属性 | 默认显示 `borderless` 确认与取消按钮。`tone=danger` 时确认按钮使用 `danger`。 |
 | `AppleDrawer` | 同 Modal；`placement=right`（left/right）；`width=440` | 默认无 footer；全高侧边抽屉。 |
 | `AppleSheet` | 同 Modal；`width=440` | 默认无 footer；底部面板，移动端全宽；桌面样式最小设计宽度 540px，仍受可用宽度约束。 |
-| `AppleSnackbar` | `v-model: boolean=true`、`message`、`title`、`tone=default`（default/info/success/warning/danger/error）、`duration=4000`、`action`、`closable=true` | `close(value,reason)`、`action()`；default slot；duration 单位毫秒，0 常驻；直接使用时位置由业务布局决定。 |
+| `AppleSnackbar` | `v-model: boolean=true`、`message`、`title`、`tone=default`（default/info/success/warning/danger/error）、`duration=4000`、`action`、`closable=true` | `close(value,reason)`、`action()`。标题为空时随 `tone` 生成，默认插槽可替换正文。duration 单位为毫秒，0 时常驻。直接使用时位置由业务布局决定。 |
 | `AppleOverlayHost` | 无公开配置 | 自动渲染当前上下文 overlays.entries.value；Provider 已包含，不要重复挂载。 |
 | `ApplePopover` | `v-model?: boolean`、`label='更多'`、`disabled`、`placement=bottom`（top/bottom/left/right）、`align=start`（start/center/end）、`width=280`、`role=dialog`、`openOnHover`、`trapFocus=true`、`panelClass` | `open()`、`close()`；activator `{props,open,close,isOpen}`、default `{close}`；支持非受控模式与屏幕边缘避让。 |
 | `AppleTooltip` | 必填 `text`；`placement=top`、`disabled` | default slot 为触发元素；悬停/焦点显示，Escape 关闭；短文本提示。 |
@@ -216,7 +216,7 @@ Modal slots：`title`、default `{close}`、footer `{close,confirm,cancel}`。�
 | `onMessage(channel,listener)` | 注册监听器，返回取消订阅函数。 |
 | `sendMessage(channel,payload?)` | 返回该 channel 全部监听器的返回值数组。 |
 | `dialog(options)` | 打开 dialog 并返回独立句柄。 |
-| `notify(message,options?)` | 打开通知，默认 duration=4000。 |
+| `notify(message,options?)` | 在右上角向下堆叠通知，有顶部 Navibar 时从导航栏下方开始。默认 duration=4000。 |
 | `overlays.open(options)` | 支持 kind 为 dialog/drawer/sheet/snackbar。 |
 | `overlays.close(id,value?) / closeTop(value?) / clear()` | 精确关闭、关闭顶层非通知、清空当前上下文。 |
 
