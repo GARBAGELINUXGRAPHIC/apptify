@@ -6,7 +6,7 @@ import apptifyRoutes from './tooling/vite.js'
 export default defineConfig({
   optimizeDeps: { exclude: ['@vue/repl'] },
   plugins: [playgroundEditor(), apptifyRoutes({ dirs: [{ dir: 'playground/views', baseRoute: '' }] }), vue()],
-  server: { host: '0.0.0.0', port: 5173, strictPort: true },
+  server: { host: '0.0.0.0', port: 5171, strictPort: true },
   build: { outDir: 'site' },
   test: { environment: 'jsdom', include: ['tests/**/*.test.ts'] },
 })

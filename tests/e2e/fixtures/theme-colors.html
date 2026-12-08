@@ -9,11 +9,18 @@ import { createAppleUI, AppleProvider, AppleTag, AppleAlert, AppleBadge, ApplePr
 const apple = createAppleUI({ theme: 'light', motion: new URLSearchParams(location.search).get('motion') || 'none' })
 const tones = ['accent', 'info', 'success', 'warning', 'danger', 'custom']
 createApp({
-  data: () => ({ closes: 0 }),
+  data: () => ({ closes: 0, tagTone: '#6750a4' }),
   render() { return h(AppleProvider, { class: 'audit-provider' }, () => h('main', [
     h('h1', '主题同源彩色审计'),
     h('div', { style: { display: 'flex', gap: '12px' } }, ['light', 'dark'].map(theme => h(AppleButton, { onClick: () => apple.theme.value.set(theme) }, () => theme === 'dark' ? '切换深色' : '切换浅色'))),
     h('output', { id: 'closed' }, String(this.closes)),
+    h('div', [
+      h('input', { 'aria-label': '标签色', value: this.tagTone, onInput: event => this.tagTone = event.target.value }),
+      h('span', { id: 'native-contrast', style: { color: `contrast-color(${this.tagTone})` } }),
+      ...['outline', 'tonal', 'solid'].map(variant => h(AppleTag, {
+        tone: this.tagTone, variant, closable: true, 'data-variant': variant,
+      }, () => [h(IconStar, { size: 13 }), variant])),
+    ]),
     h(AppleTag, { id: 'disabled-tag', tone: 'info', disabled: true, closable: true, label: '禁用', onClose: () => this.closes++ }),
     h('div', { class: 'samples' }, ['bg', 'surface', 'surface-alt'].map(surface => h('section', { class: 'surface', 'data-surface': surface, style: { background: `var(--apple-${surface})` } }, [
       h(AppleTag, { label: '中性', 'data-tone': 'neutral' }),

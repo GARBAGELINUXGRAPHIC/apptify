@@ -116,7 +116,7 @@ validator 返回 `true` 才通过；字符串作为错误信息，`false` 显示
 | `AppleAvatar` | `src`、`name='用户'`、`size=m`（40px，可传数字）、`square` | `error(event)`；default slot；图片失败回退到姓名前两个字符。 |
 | `AppleAvatarGroup` | `items: {name,src?,value?}[]`、`max=4`、`size=m`（40px，可传数字）、`label` | default slot 可替换头像集合；超出数量显示 +N。 |
 | `AppleBadge` | `value: string/number`、`max=99`、`dot`、`showZero`、`label`、`tone=danger` | default slot 为被标记内容；无 slot 可独立显示。 |
-| `AppleTag` | `tone=neutral`、`closable`、`disabled`、`label` | `close(event)`；default slot；关闭事件不自动删除父级数据。 |
+| `AppleTag` | `tone=neutral`（neutral、accent、info、success、warning、danger 或 `#RGB`、`#RGBA`、`#RRGGBB`、`#RRGGBBAA`）、`variant=outline`（outline、tonal、solid）、`closable`、`disabled`、`label` | tonal 混入主题表面色。solid 用标签色填充，并将同一颜色（含透明度）直接传给 CSS `contrast-color()` 选择黑字或白字。支持 default slot 和 `close(event)`，由父组件处理移除。 |
 | `AppleAlert` | `v-model: boolean=true`、`title`、`message`、`tone=info`（info/success/warning/danger）、`closable` | `close()`；default slot 替代 message。 |
 | `AppleProgress` | `modelValue: number=0`、`max=100`、`label`、`indeterminate`、`showValue`、`tone=accent` | 用 `:model-value` 传入只读进度，不主动发出 update；不定进度省略 aria-valuenow。 |
 | `AppleSpinner` | `size=m`（22px，可传数字）、`label='正在加载'` | default slot；状态语义与无动效退化。 |

@@ -16,7 +16,7 @@ export const catalog: CatalogItem[] = [
   item('AppleAvatar', 'src · name · size', '<apple-avatar name="林初" :size="48" />'),
   item('AppleAvatarGroup', 'items[{name,src,value}] · max · size · label | slot: default', '<apple-avatar-group :items="members" :max="4" :size="40" label="项目成员" />'),
   item('AppleBadge', 'value · max · dot · tone', '<apple-badge :value="8"><apple-button>消息</apple-button></apple-badge>'),
-  item('AppleTag', 'tone · closable | close', '<apple-tag tone="success" closable @close="remove">已完成</apple-tag>'),
+  item('AppleTag', 'tone · variant · closable | close', '<apple-tag tone="#6750a4" variant="solid" closable @close="remove">设计系统</apple-tag>'),
   item('AppleDivider', 'label · vertical', '<apple-divider label="更多选择" />'),
   item('AppleInput', 'v-model · label · placeholder · type · error · hint · clearable · disabled', '<apple-input v-model="name" label="姓名" placeholder="怎么称呼你" clearable />'),
   item('AppleTextarea', 'v-model · label · rows · maxlength · error · hint', '<apple-textarea v-model="bio" label="个人简介" :maxlength="160" />'),

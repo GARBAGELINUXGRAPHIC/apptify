@@ -103,6 +103,8 @@ function showProfile() {
 .user-popup.apple-popover { border-radius: 24px; background: var(--apple-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .user-menu-list { width: 100%; border-top: 1px solid var(--apple-border); }
 .user-menu-list > .apple-link { display: flex; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 12px 18px; color: var(--apple-text); font-weight: 400; line-height: inherit; text-align: start; }
+.user-menu-list > .apple-link:first-child { padding-top: calc(12px + var(--apple-menu-edge)); }
+.user-menu-list > .apple-link:last-child { padding-bottom: calc(12px + var(--apple-menu-edge)); }
 .user-menu-list > .apple-link:focus-visible { outline: 3px solid var(--apple-accent); outline-offset: -3px; }
 .user-menu-list > .apple-link:hover:not([aria-disabled=true]) { background: var(--apple-hover); color: var(--apple-text); }
 .user-menu-list > .apple-link:active:not([aria-disabled=true]) { background: var(--apple-pressed); }

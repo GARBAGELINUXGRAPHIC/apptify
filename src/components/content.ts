@@ -8,6 +8,7 @@ export { AppleTabs, AppleTabBar } from './tabs'
 import { AppleAutoSize } from './motion'
 import { appleKey, resolveMotion, type AppleContext } from '../core/context'
 import { usePreviewNavigation } from '../core/preview-navigation'
+import { normalizeHex } from '../core/color'
 import { useSpeedDialEntry } from '../core/speed-dial'
 import { AppleSearch } from './foundation'
 
@@ -454,8 +455,29 @@ export const AppleBadge = defineComponent({
 })
 
 export const AppleTag = defineComponent({
-  name: 'AppleTag', props: { ...sizeProps, ...motionProps, tone: { type: String, default: 'neutral' }, closable: Boolean, disabled: Boolean, label: String }, emits: ['close'],
-  render() { return h('span', { class: ['apple-tag', `apple-tone-${this.tone}`], 'aria-disabled': this.disabled || undefined, 'data-motion': this.motion, ...sizeAttrs(this.size) }, [this.$slots.default?.() ?? this.label, this.closable ? ripple(h('button', { type: 'button', disabled: this.disabled, 'aria-label': `移除${this.label ?? '标签'}`, onClick: (event: Event) => this.$emit('close', event) }, icon(IconX, 13)), !this.disabled) : null]) },
+  name: 'AppleTag',
+  props: {
+    ...sizeProps, ...motionProps,
+    tone: { type: String, default: 'neutral' },
+    variant: { type: String as PropType<'outline' | 'tonal' | 'solid'>, default: 'outline' },
+    closable: Boolean, disabled: Boolean, label: String,
+  },
+  emits: ['close'],
+  render() {
+    const tone = this.tone?.trim() || 'neutral'
+    const hex = tone.startsWith('#') ? normalizeHex(tone, true) : null
+    return h('span', {
+      class: ['apple-tag', `apple-tag--${this.variant}`, !hex && `apple-tone-${tone}`],
+      style: hex ? { '--apple-tone': hex } : undefined,
+      'aria-disabled': this.disabled || undefined, 'data-motion': this.motion, ...sizeAttrs(this.size),
+    }, [
+      this.$slots.default?.() ?? this.label,
+      this.closable ? ripple(h('button', {
+        type: 'button', disabled: this.disabled, 'aria-label': `移除${this.label ?? '标签'}`,
+        onClick: (event: Event) => this.$emit('close', event),
+      }, icon(IconX, 13)), !this.disabled) : null,
+    ])
+  },
 })
 
 export const AppleAlert = defineComponent({

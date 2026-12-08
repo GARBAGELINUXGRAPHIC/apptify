@@ -210,11 +210,11 @@ test('menu, select and calendar effects remain bounded in floating layers', asyn
   await checkWave(page, page.locator('.apple-calendar__day:not(:disabled)').first(), 'calendar day')
 })
 
-test('touch scroll/cancel and high-density circle clipping', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })
+test('touch scroll/cancel and high-density circle clipping', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })
   const page = await context.newPage()
   try {
-    await page.goto('http://127.0.0.1:' + (process.env.APPTIFY_TEST_PORT || '5173') + '/tests/e2e/fixtures/ripple-clipping.html?theme=dark')
+    await page.goto('/tests/e2e/fixtures/ripple-clipping.html?theme=dark')
     const probe = page.locator('#layering'); await probe.scrollIntoViewIfNeeded()
     const box = (await probe.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2
     const session = await context.newCDPSession(page)

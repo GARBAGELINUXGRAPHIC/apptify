@@ -1,6 +1,6 @@
 {
   "name": "apptify",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "An Apple-inspired, responsive Vue 3 component library.",
   "repository": {
     "type": "git",

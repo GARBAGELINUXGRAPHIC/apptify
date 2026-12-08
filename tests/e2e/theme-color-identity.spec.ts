@@ -7,6 +7,79 @@ const colors: Record<string, string> = {
 
 const fixture = '/tests/e2e/fixtures/theme-colors.html'
 
+test('tag variants react to hex tones, semantic tones and theme changes', async ({ page }) => {
+  await page.goto(fixture)
+  const input = page.getByRole('textbox', { name: '标签色' })
+  const outline = page.locator('[data-variant=outline]')
+  const tonal = page.locator('[data-variant=tonal]')
+  const solid = page.locator('[data-variant=solid]')
+  const black = 'rgb(0, 0, 0)', white = 'rgb(255, 255, 255)'
+  for (const [tone, fill, text] of [
+    ['#ABC', 'rgb(170, 187, 204)', black],
+    ['#102040', 'rgb(16, 32, 64)', white],
+    ['success', colors.success, black],
+    ['danger', colors.danger, white],
+  ]) {
+    await input.fill(tone)
+    await expect(outline).toHaveCSS('border-top-color', fill)
+    await expect(outline).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(solid).toHaveCSS('background-color', fill)
+    await expect(solid).toHaveCSS('color', text)
+    for (const icon of await solid.locator('svg').all()) await expect(icon).toHaveCSS('color', text)
+  }
+  await input.fill('neutral')
+  for (const [theme, text] of [['浅色', white], ['深色', black]]) {
+    await page.getByRole('button', { name: `切换${theme}`, exact: true }).click()
+    await expect(solid).toHaveCSS('color', text)
+    const tinted = await tonal.evaluate(el => {
+      const css = getComputedStyle(el)
+      const ctx = document.createElement('canvas').getContext('2d')!
+      const rgb = (color: string) => {
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      }
+      return { actual: rgb(css.backgroundColor), tone: rgb(css.getPropertyValue('--apple-tag-ink')), surface: rgb(css.getPropertyValue('--apple-surface')) }
+    })
+    expect(tinted.actual).toEqual(tinted.tone.map((channel, i) => Math.round(channel * .16 + tinted.surface[i] * .84)))
+  }
+})
+
+test('alpha hex retains its opacity and solid text matches native contrast-color on the supplied tone', async ({ page }) => {
+  await page.goto(fixture)
+  const input = page.getByRole('textbox', { name: '标签色' })
+  const outline = page.locator('[data-variant=outline]')
+  const tonal = page.locator('[data-variant=tonal]')
+  const solid = page.locator('[data-variant=solid]')
+  for (const [tone, fill] of [
+    ['#1233', 'rgba(17, 34, 51, 0.2)'],
+    ['#33669980', 'rgba(51, 102, 153, 0.5)'],
+    ['#6750A4CC', 'rgba(103, 80, 164, 0.8)'],
+    ['#FFFFFF00', 'rgba(255, 255, 255, 0)'],
+    ['#123F', 'rgb(17, 34, 51)'],
+  ]) {
+    await input.fill(tone)
+    await expect(outline).toHaveCSS('border-top-color', fill)
+    await expect(solid).toHaveCSS('background-color', fill)
+    for (const theme of ['浅色', '深色']) {
+      await page.getByRole('button', { name: `切换${theme}`, exact: true }).click()
+      const text = await page.locator('#native-contrast').evaluate(el => getComputedStyle(el).color)
+      expect(['rgb(0, 0, 0)', 'rgb(255, 255, 255)']).toContain(text)
+      await expect(solid).toHaveCSS('color', text)
+      await expect(solid.locator('button svg')).toHaveCSS('color', text)
+    }
+  }
+  await input.fill('#1233')
+  const shortTint = await tonal.evaluate(el => getComputedStyle(el).backgroundColor)
+  await input.fill('#11223333')
+  await expect(tonal).toHaveCSS('background-color', shortTint)
+  await input.fill('#112233FF')
+  await expect(tonal).not.toHaveCSS('background-color', shortTint)
+
+  await input.fill('danger')
+  await expect(solid).toHaveCSS('color', 'rgb(255, 255, 255)')
+})
+
 test('all semantic and custom tag borders and icons retain exact colors on both themes and all surfaces', async ({ page }) => {
   await page.goto(fixture)
   const samples: unknown[] = []

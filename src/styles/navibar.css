@@ -27,7 +27,7 @@
 .apple-navibar[data-apple-motion=none] .apple-navibar__menu, .apple-navibar[data-apple-motion=none] .apple-navibar__backdrop { transition: none; }
 .apple-navibar[data-apple-motion=reduced] .apple-navibar__menu, .apple-navibar[data-apple-motion=reduced] .apple-navibar__backdrop { transition: none; }
 @media (prefers-reduced-motion: reduce) { .apple-navibar__menu, .apple-navibar__backdrop { transition: none; } }
-.apple-navibar.is-collapsed .apple-navibar__item { box-sizing: border-box; justify-content: flex-start; width: 100%; margin: 0; padding: 10px 29px; border-bottom: 0; text-align: left; }
+.apple-navibar.is-collapsed .apple-navibar__item { --apple-menu-row-padding: 10px; box-sizing: border-box; justify-content: flex-start; width: 100%; margin: 0; padding-inline: 29px; border-bottom: 0; text-align: left; }
 .apple-navibar.is-collapsed .apple-navibar__item.is-active { font-weight: 600; }
 
 /* Hide navigation without changing the fixed layout or its occupied space. */

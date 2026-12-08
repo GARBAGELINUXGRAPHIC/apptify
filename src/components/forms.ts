@@ -3,6 +3,7 @@ import { popupTransition, finishPopup, freezePopup } from '../core/popup-motion'
 import { computed, provide, defineComponent, h, useId, withDirectives, vShow, type PropType, type Slots, type VNodeChild } from 'vue'
 import { IconCheck, IconChevronDown, IconEye, IconEyeOff, IconLoader2, IconMinus, IconPlus, IconStar, IconUpload, IconX } from '@tabler/icons-vue'
 import { AppleSelection, ripple } from '../core/motion'
+import { normalizeHex } from '../core/color'
 import { appleKey, resolveMotion, type AppleContext } from '../core/context'
 import { AppleAutoSize } from './motion'
 import { AppleDatePicker } from './date-picker'
@@ -338,12 +339,6 @@ export const AppleColorPicker = defineComponent({
   },
 })
 
-function normalizeHex(hex: string, allowAlpha = false): string | null {
-  let value = hex.trim().replace(/^#/, '')
-  if (!/^[\da-f]+$/i.test(value) || !(allowAlpha ? [3, 4, 6, 8] : [3, 6]).includes(value.length)) return null
-  if (value.length === 3 || value.length === 4) value = [...value].map(char => char + char).join('')
-  return `#${value.toLowerCase()}`
-}
 function formatPickerHex(hex: string, allowTransparency: boolean): string {
   if (!allowTransparency) return hex
   if (hex.trim().toLowerCase() === 'transparent') return '#00000000'

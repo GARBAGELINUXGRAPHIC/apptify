@@ -15,7 +15,13 @@ export default defineHandbook({
       "name": "tone",
       "type": "string",
       "default": "\"neutral\"",
-      "description": "视觉语义颜色，不会自行触发业务操作。"
+      "description": "支持 neutral、accent、info、success、warning、danger，以及 #RGB、#RGBA、#RRGGBB、#RRGGBBAA。末尾的 A 或 AA 表示不透明度。"
+    },
+    {
+      "name": "variant",
+      "type": "'outline' | 'tonal' | 'solid'",
+      "default": "\"outline\"",
+      "description": "outline 显示描边，tonal 将标签色混入主题表面色，solid 使用标签色填充并按对比度选择黑字或白字。"
     },
     {
       "name": "closable",
