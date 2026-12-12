@@ -132,10 +132,16 @@ export const AppleSelection: ObjectDirective<HTMLElement, SelectionValue> = {
       if (!target) return
       const box = element.getBoundingClientRect()
       const rect = target.getBoundingClientRect()
+      // Map viewport measurements back to local CSS pixels during ancestor scale animations.
+      const style = getComputedStyle(element)
+      const width = style.boxSizing === 'border-box' ? parseFloat(style.width) : element.offsetWidth
+      const height = style.boxSizing === 'border-box' ? parseFloat(style.height) : element.offsetHeight
+      const scaleX = box.width && width ? width / box.width : 1
+      const scaleY = box.height && height ? height / box.height : 1
       indicator.style.transitionDuration = initialized ? `${motionDuration(element)}ms` : '0ms'
-      indicator.style.width = `${rect.width}px`
-      indicator.style.height = `${rect.height}px`
-      indicator.style.transform = `translate(${rect.left - box.left + element.scrollLeft - element.clientLeft}px, ${rect.top - box.top + element.scrollTop - element.clientTop}px)`
+      indicator.style.width = `${rect.width * scaleX}px`
+      indicator.style.height = `${rect.height * scaleY}px`
+      indicator.style.transform = `translate(${(rect.left - box.left) * scaleX + element.scrollLeft - element.clientLeft}px, ${(rect.top - box.top) * scaleY + element.scrollTop - element.clientTop}px)`
       initialized = true
     }
     const update = (next = value) => {

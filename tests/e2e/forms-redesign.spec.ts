@@ -1,7 +1,17 @@
 import { activeCard, openComponent } from './component-navigation'
 import { expect, test, type Page } from '@playwright/test'
 
-
+test('segmented indicator fills the last option when mounted inside a scaling dialog', async ({ page }) => {
+  await page.goto('/tests/e2e/fixtures/field-labels.html?last')
+  const group = page.locator('#case-segmented .apple-segmented')
+  const indicator = group.locator('.apple-selection-indicator')
+  await expect(indicator).toBeVisible()
+  await page.locator('#case-segmented').evaluate(el => { el.style.transform = 'none' })
+  const selected = await group.locator('.apple-segmented__item').last().boundingBox()
+  const background = await indicator.boundingBox()
+  expect(background!.x + background!.width).toBeCloseTo(selected!.x + selected!.width, 1)
+  expect(background!.width).toBeCloseTo(selected!.width, 1)
+})
 
 test('segmented selection moves one persistent background instead of crossfading items', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })

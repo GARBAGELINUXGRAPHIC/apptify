@@ -1,6 +1,17 @@
 import { test, expect, type Page, type Locator } from '@playwright/test'
 
 const panelSelector = '.apple-field-menu:visible, .apple-date-menu:visible, .apple-popover:visible'
+async function expectMenuBorder(panel: Locator) {
+  const color = await panel.evaluate(el => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--apple-border)'
+    el.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(panel).toHaveCSS('border', `1px solid ${color}`)
+}
 async function geometry(panel: Locator) {
   return panel.evaluate(element => {
     const el = element as HTMLElement, rect = el.getBoundingClientRect(), css = getComputedStyle(el)
@@ -53,6 +64,7 @@ for (const width of [390, 1280]) for (const [kind, selector] of demos) {
     await page.waitForTimeout(400)
     let p = await geometry(panel), a = await trigger.boundingBox()
     expect(p.side).toBe('bottom'); expect(p.y).toBeGreaterThan(a!.y + a!.height)
+    if (kind !== 'popover') await expectMenuBorder(panel)
     if (['menu', 'select', 'autocomplete', 'cascader'].includes(kind)) {
       await expect(panel).toHaveCSS('border-radius', '10px')
       const rows = panel.getByRole(kind === 'menu' ? 'menuitem' : 'option')
@@ -221,6 +233,7 @@ test('real inline Navibar flips above the bar, closes from that edge and resets 
   const bar=page.locator('#apple-navibar .apple-navibar__bar'), trigger=bar.locator('.apple-navibar__toggle'), panel=bar.locator('.apple-navibar__menu')
   await trigger.evaluate(el=>{window.scrollBy({top:el.getBoundingClientRect().top-160,behavior:'instant'});(el as HTMLElement).click()}); await page.waitForTimeout(350)
   expect((await geometry(panel)).side).toBe('bottom')
+  await expectMenuBorder(panel.locator(".apple-navibar__links"))
   await trigger.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-800,behavior:'instant'})); await page.waitForTimeout(80)
   const p=await geometry(panel), b=(await bar.boundingBox())!
   expect(p.side).toBe('top');expect(Math.abs(p.bottom-b.y)).toBeLessThan(1)
